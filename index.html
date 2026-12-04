@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DTMF Signal Lab</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <header>
+        <div>
+            <h1>DTMF Signal Lab</h1>
+            <p>Digital Signal Processing | Encoder & Decoder</p>
+        </div>
+        <div class="status">
+            <span class="status-dot"></span> DSP SYSTEM
+        </div>
+    </header>
+
+    <main>
+        <nav class="tabs">
+            <button class="tab active" data-tab="encoder">Encoder</button>
+            <button class="tab" data-tab="decoder">Decoder</button>
+            <button class="tab" data-tab="analysis">Signal Analysis</button>
+            <button class="tab" data-tab="noise">Noise Testing</button>
+        </nav>
+
+        <!-- ENCODER -->
+        <section id="encoder" class="panel active">
+            <h2>DTMF Tone Generator</h2>
+            <p class="description">Generate standard Dual-Tone Multi-Frequency signals.</p>
+
+            <div class="encoder-layout">
+                <div class="keypad">
+                    <div class="key" data-key="1">1</div>
+                    <div class="key" data-key="2">2</div>
+                    <div class="key" data-key="3">3</div>
+                    <div class="key" data-key="4">4</div>
+                    <div class="key" data-key="5">5</div>
+                    <div class="key" data-key="6">6</div>
+                    <div class="key" data-key="7">7</div>
+                    <div class="key" data-key="8">8</div>
+                    <div class="key" data-key="9">9</div>
+                    <div class="key" data-key="*">*</div>
+                    <div class="key" data-key="0">0</div>
+                    <div class="key" data-key="#">#</div>
+                </div>
+
+                <div class="controls">
+                    <label>Selected Sequence</label>
+                    <input id="sequence" type="text" placeholder="Enter digits..." maxlength="20">
+
+                    <label>Tone Duration (ms)</label>
+                    <input id="duration" type="number" value="200" min="50" max="1000">
+
+                    <label>Inter-digit Pause (ms)</label>
+                    <input id="pause" type="number" value="100" min="0" max="1000">
+
+                    <label>Amplitude</label>
+                    <input id="amplitude" type="number" value="0.5" min="0.1" max="1" step="0.1">
+
+                    <button id="playSequence" class="primary">Generate & Play Sequence</button>
+                    <button id="downloadWav" class="secondary">Download WAV</button>
+
+                    <p id="encoderStatus" class="result">Ready to generate tones.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- DECODER -->
+        <section id="decoder" class="panel">
+            <h2>DTMF Signal Decoder</h2>
+            <p class="description">Decode DTMF signals using the Goertzel algorithm.</p>
+
+            <div class="card">
+                <h3>Microphone Input</h3>
+                <button id="startMic" class="primary">Start Microphone</button>
+                <button id="stopMic" class="secondary">Stop Microphone</button>
+                <p id="micStatus">Microphone inactive.</p>
+            </div>
+
+            <div class="card">
+                <h3>Upload Audio</h3>
+                <input type="file" id="audioFile" accept="audio/*,.wav">
+                <button id="decodeFile" class="primary">Decode Audio</button>
+            </div>
+
+            <div class="card">
+                <h3>Decoded Output</h3>
+                <div id="decodedOutput" class="decoded">---</div>
+                <p id="decoderStatus">Waiting for input.</p>
+            </div>
+        </section>
+
+        <!-- ANALYSIS -->
+        <section id="analysis" class="panel">
+            <h2>Signal Analysis</h2>
+            <p class="description">Visualize the signal and frequency components.</p>
+
+            <div class="card">
+                <h3>Input Waveform</h3>
+                <canvas id="waveformChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3>Goertzel Frequency Power</h3>
+                <canvas id="frequencyChart"></canvas>
+            </div>
+
+            <div class="card">
+                <h3>Detection Results</h3>
+                <div id="frequencyResult">No signal analyzed yet.</div>
+            </div>
+        </section>
+
+        <!-- NOISE TESTING -->
+        <section id="noise" class="panel">
+            <h2>Noise Robustness Testing</h2>
+            <p class="description">Evaluate DTMF decoding accuracy under additive white Gaussian noise.</p>
+
+            <div class="card">
+                <label>Maximum SNR (dB)</label>
+                <input id="snr" type="number" value="30" min="0" max="30" step="5">
+
+                <label>Trials per SNR</label>
+                <input id="trials" type="number" value="50" min="10" max="1000" step="10">
+
+                <button id="runNoiseTest" class="primary">Run Noise Test</button>
+                <p id="noiseStatus">Ready to test.</p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Accuracy</h3>
+                    <div id="accuracy">--%</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Correct</h3>
+                    <div id="correct">--</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Incorrect</h3>
+                    <div id="incorrect">--</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Accuracy vs SNR</h3>
+                <canvas id="noiseChart"></canvas>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>DTMF Signal Processing Project | EE4999</p>
+        <p>Implemented using JavaScript and Goertzel DSP</p>
+    </footer>
+
+    <script src="js/dsp.js"></script>
+    <script src="js/encoder.js"></script>
+    <script src="js/decoder.js"></script>
+    <script src="js/analysis.js"></script>
+    <script src="js/noise.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
