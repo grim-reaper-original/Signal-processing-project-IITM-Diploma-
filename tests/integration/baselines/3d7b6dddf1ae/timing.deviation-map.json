@@ -1,0 +1,197 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:10.494Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.deviation-map",
+    "params": {
+      "amplitude": 0.5,
+      "deviations": "-10% .. 10% step 0.1%",
+      "fromPermille": -100,
+      "onsetOffset": 0,
+      "padMs": 100,
+      "phase": 0,
+      "toPermille": 100,
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3847912253,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Rectangular-window Goertzel bins have nulls 1 bin (25 Hz) from their centre. A shifted tone near such a null loses most of its measured power, so the dominance test can fail inside the accept band."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "deadSpots": [
+        {
+          "deviation": 0.013,
+          "highBinOffset": 0.9887,
+          "key": "1",
+          "lowBinOffset": 0.2424
+        },
+        {
+          "deviation": 0.013,
+          "highBinOffset": 0.9887,
+          "key": "7",
+          "lowBinOffset": 0.523
+        },
+        {
+          "deviation": 0.01,
+          "highBinOffset": 0.9744,
+          "key": "8",
+          "lowBinOffset": 0.4208
+        },
+        {
+          "deviation": 0.011,
+          "highBinOffset": 1.0278,
+          "key": "8",
+          "lowBinOffset": 0.4549
+        },
+        {
+          "deviation": 0.013,
+          "highBinOffset": 0.9887,
+          "key": "*",
+          "lowBinOffset": 0.1293
+        }
+      ],
+      "deviations": {
+        "from": -0.1,
+        "step": 0.001,
+        "to": 0.1
+      },
+      "perKey": {
+        "0": {
+          "acceptedBeyondRejectLimit": 4,
+          "contiguousAcceptFrom": -0.015,
+          "contiguousAcceptTo": 0.027,
+          "map": "000000000000000000000000000000000000000000000000000000000100100000000011000111111000011111111111111111111111111111111111111111110000011101000000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "1": {
+          "acceptedBeyondRejectLimit": 50,
+          "contiguousAcceptFrom": -0.027,
+          "contiguousAcceptTo": 0.012,
+          "map": "000010111000001111111111111111110001011111111111111001111111111111100011011111111111111111111111111111111111111110111111111111111110000000000000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": [
+            0.013
+          ]
+        },
+        "2": {
+          "acceptedBeyondRejectLimit": 14,
+          "contiguousAcceptFrom": -0.026,
+          "contiguousAcceptTo": 0.028,
+          "map": "000000000000000000000000000000000000000000000000111000000001111111110011101111111111111111111111111111111111111111111111111111111001111110010000000100000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "3": {
+          "acceptedBeyondRejectLimit": 16,
+          "contiguousAcceptFrom": -0.017,
+          "contiguousAcceptTo": 0.015,
+          "map": "000000000000000000000000000000000000000000000000000010110111111111110111111111111101111111111111111111111111111111110111111111111111101111100000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "4": {
+          "acceptedBeyondRejectLimit": 1,
+          "contiguousAcceptFrom": -0.025,
+          "contiguousAcceptTo": 0.035,
+          "map": "000000000000000000000000000000000000000000000000000000000000000000000111110111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "5": {
+          "acceptedBeyondRejectLimit": 2,
+          "contiguousAcceptFrom": -0.034,
+          "contiguousAcceptTo": 0.027,
+          "map": "000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111110010011110000000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "6": {
+          "acceptedBeyondRejectLimit": 6,
+          "contiguousAcceptFrom": -0.017,
+          "contiguousAcceptTo": 0.015,
+          "map": "000000000000000000000000000000000000000000000000000000000000000000000000000001111101111111111111111111111111111111110111111111111111001111101010000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "7": {
+          "acceptedBeyondRejectLimit": 8,
+          "contiguousAcceptFrom": -0.032,
+          "contiguousAcceptTo": 0.012,
+          "map": "000000000000000000000000000000000000000000000000000000000000111111101111111111111111111111111111111111111111111110111111111111101110010100010000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": [
+            0.013
+          ]
+        },
+        "8": {
+          "acceptedBeyondRejectLimit": 8,
+          "contiguousAcceptFrom": -0.026,
+          "contiguousAcceptTo": 0.009,
+          "map": "000000000000000000000000000000000000000000000000000000000000011100000011101111111111111111111111111111111111110011111111111111001011100101111000000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": [
+            0.01,
+            0.011
+          ]
+        },
+        "9": {
+          "acceptedBeyondRejectLimit": 9,
+          "contiguousAcceptFrom": -0.017,
+          "contiguousAcceptTo": 0.015,
+          "map": "000000000000000000000000000000000000000000000000000000000000000111110001111111111001111111111111111111111111111111110111111111101111101111110001000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "#": {
+          "acceptedBeyondRejectLimit": 6,
+          "contiguousAcceptFrom": -0.016,
+          "contiguousAcceptTo": 0.015,
+          "map": "000000000000000000000000000000000000000000000000000000000000000000001101111111111110111111111111111111111111111111110111111111111111001101111010000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": []
+        },
+        "*": {
+          "acceptedBeyondRejectLimit": 6,
+          "contiguousAcceptFrom": -0.015,
+          "contiguousAcceptTo": 0.012,
+          "map": "000000000000000000000000000000000000000000000000000000001000011001111111111111111100011111111111111111111111111110111111111110111000010010000100000000000000000000000000000000000000000000000000000000000",
+          "rejectedWithinAcceptBand": [
+            0.013
+          ]
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

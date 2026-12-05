@@ -1,0 +1,149 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:28.626Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "sensitivity.min-amplitude-clean",
+    "params": {
+      "amplitudes": "0.02..0.04 step 0.0005",
+      "fromMilli": 20,
+      "padMs": 100,
+      "stepTenthMilli": 5,
+      "toMilli": 40,
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 141668691,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Clean frames are rejected only by the RMS gate (0.015). A full frame of a tone of amplitude A has RMS = A * f, f in [min, max] over frame positions, so the decoder should start accepting between 0.015/max and 0.015/min (analyticBracket). The bracket ignores partial frames at the tone edges."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "perKey": {
+        "0": {
+          "analyticBracket": [
+            0.02982,
+            0.030212
+          ],
+          "measuredMinAmplitude": 0.03
+        },
+        "1": {
+          "analyticBracket": [
+            0.029731,
+            0.030294
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "2": {
+          "analyticBracket": [
+            0.029783,
+            0.030265
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "3": {
+          "analyticBracket": [
+            0.029883,
+            0.030104
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "4": {
+          "analyticBracket": [
+            0.02972,
+            0.030323
+          ],
+          "measuredMinAmplitude": 0.03
+        },
+        "5": {
+          "analyticBracket": [
+            0.029795,
+            0.030268
+          ],
+          "measuredMinAmplitude": 0.03
+        },
+        "6": {
+          "analyticBracket": [
+            0.029821,
+            0.030143
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "7": {
+          "analyticBracket": [
+            0.029644,
+            0.030285
+          ],
+          "measuredMinAmplitude": 0.03
+        },
+        "8": {
+          "analyticBracket": [
+            0.029691,
+            0.03026
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "9": {
+          "analyticBracket": [
+            0.029941,
+            0.030059
+          ],
+          "measuredMinAmplitude": 0.03
+        },
+        "#": {
+          "analyticBracket": [
+            0.029725,
+            0.030253
+          ],
+          "measuredMinAmplitude": 0.0305
+        },
+        "*": {
+          "analyticBracket": [
+            0.029657,
+            0.030355
+          ],
+          "measuredMinAmplitude": 0.03
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "F"
+  }
+}

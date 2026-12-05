@@ -1,0 +1,514 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:36.859Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "requirements",
+    "params": {
+      "note": "specification view; statuses computed from the characterisation files listed as evidence"
+    },
+    "schemaVersion": 1,
+    "seed": null
+  },
+  "metrics": {
+    "kind": "specification"
+  },
+  "requirements": [
+    {
+      "deterministic": true,
+      "evidence": [
+        "roundtrip.all-keys.json",
+        "roundtrip.pairs.json",
+        "roundtrip.triples.json",
+        "roundtrip.long-random.json",
+        "roundtrip.duration-amplitude.json"
+      ],
+      "id": "REQ-RT-clean",
+      "measured": {
+        "allKeys": "12/12",
+        "durationAmplitude": "420/420",
+        "longRandomExact": [
+          1,
+          1
+        ],
+        "pairsAt50to100": [
+          144,
+          144,
+          144,
+          144
+        ],
+        "triples": [
+          1728,
+          1728
+        ]
+      },
+      "source": "analytic",
+      "sourceNote": "every clean, well-formed sequence decodes exactly",
+      "statement": "clean, well-formed sequences (pauses >= 50 ms) decode exactly",
+      "status": "met",
+      "tests": "IT-RT-01/02/05/06/09",
+      "threshold": {
+        "unit": "fraction",
+        "value": 1
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "roundtrip.pairs.json",
+        "roundtrip.repeated-alignment.json"
+      ],
+      "id": "REQ-RT-pause40",
+      "measured": {
+        "of": 144,
+        "pairsAt40ms": 132,
+        "repeatedAllOffsets40ms": 0.186458
+      },
+      "source": "cited",
+      "sourceNote": "a 40 ms pause must separate repeated digits",
+      "statement": "repeated digits separated by a 40 ms pause are both detected",
+      "status": "not met",
+      "tests": "IT-RT-03",
+      "threshold": {
+        "unit": "ms",
+        "value": 40
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "timing.min-duration.json"
+      ],
+      "id": "REQ-TF-accept40ms",
+      "measured": {
+        "accepted": 960,
+        "fraction": 1,
+        "total": 960
+      },
+      "source": "cited",
+      "sourceNote": "tones of 40 ms or longer must be accepted",
+      "statement": "40 ms tones are accepted (all keys, all onset alignments)",
+      "status": "met",
+      "tests": "IT-TF-01",
+      "threshold": {
+        "unit": "ms",
+        "value": 40
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "timing.min-duration.json"
+      ],
+      "id": "REQ-TF-reject20ms",
+      "measured": {
+        "accepted": 960,
+        "fraction": 1,
+        "total": 960
+      },
+      "source": "cited",
+      "sourceNote": "tones shorter than about 23 ms must be rejected; tested at 20 ms",
+      "statement": "20 ms tones are rejected",
+      "status": "not met",
+      "tests": "IT-TF-02",
+      "threshold": {
+        "unit": "ms",
+        "value": 20
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "timing.deviation-map.json",
+        "timing.dead-spot-robustness.json"
+      ],
+      "id": "REQ-TF-accept1.5",
+      "measured": {
+        "deadSpots": [
+          "1@0.013",
+          "7@0.013",
+          "8@0.01",
+          "8@0.011",
+          "*@0.013"
+        ],
+        "worstRandomised": {
+          "acceptedFraction": 0.0625,
+          "deviation": 0.011,
+          "key": "8"
+        }
+      },
+      "source": "cited",
+      "sourceNote": "ITU-T Q.24: must operate within ±1.5 %",
+      "statement": "deviations within ±1.5 % are accepted",
+      "status": "not met",
+      "tests": "IT-TF-04",
+      "threshold": {
+        "unit": "fraction",
+        "value": 0.015
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "timing.deviation-map.json",
+        "negative.dual-tone-grid.json"
+      ],
+      "id": "REQ-TF-reject3.5",
+      "measured": {
+        "acceptedBeyondPerKey": {
+          "0": 4,
+          "1": 50,
+          "2": 14,
+          "3": 16,
+          "4": 1,
+          "5": 2,
+          "6": 6,
+          "7": 8,
+          "8": 8,
+          "9": 9,
+          "#": 6,
+          "*": 6
+        },
+        "dualGridBeyondReject": 545
+      },
+      "source": "cited",
+      "sourceNote": "ITU-T Q.24: must not operate beyond ±3.5 %",
+      "statement": "deviations of ±3.5 % or more are rejected",
+      "status": "not met",
+      "tests": "IT-TF-06, IT-NG-06",
+      "threshold": {
+        "unit": "fraction",
+        "value": 0.035
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "negative.noise-only.json"
+      ],
+      "id": "REQ-NG-noise",
+      "measured": {
+        "gate0p0100": {
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "sigma": 0.01
+        },
+        "gate0p0149": {
+          "falseAlarmsPerMinute": 27,
+          "falseDigits": 81,
+          "sigma": 0.0149
+        },
+        "gate0p0150": {
+          "falseAlarmsPerMinute": 30.666667,
+          "falseDigits": 92,
+          "sigma": 0.015
+        },
+        "gate0p0200": {
+          "falseAlarmsPerMinute": 76.333333,
+          "falseDigits": 229,
+          "sigma": 0.02
+        },
+        "snr-10dB": {
+          "falseAlarmsPerMinute": 82.333333,
+          "falseDigits": 247,
+          "sigma": 0.553399
+        },
+        "snr-5dB": {
+          "falseAlarmsPerMinute": 71.666667,
+          "falseDigits": 215,
+          "sigma": 0.311199
+        },
+        "snr0dB": {
+          "falseAlarmsPerMinute": 68.333333,
+          "falseDigits": 205,
+          "sigma": 0.175
+        },
+        "snr10dB": {
+          "falseAlarmsPerMinute": 67.666667,
+          "falseDigits": 203,
+          "sigma": 0.05534
+        },
+        "snr15dB": {
+          "falseAlarmsPerMinute": 75.666667,
+          "falseDigits": 227,
+          "sigma": 0.03112
+        },
+        "snr20dB": {
+          "falseAlarmsPerMinute": 72.666667,
+          "falseDigits": 218,
+          "sigma": 0.0175
+        },
+        "snr25dB": {
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "sigma": 0.009841
+        },
+        "snr30dB": {
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "sigma": 0.005534
+        },
+        "snr5dB": {
+          "falseAlarmsPerMinute": 70,
+          "falseDigits": 210,
+          "sigma": 0.09841
+        }
+      },
+      "source": "proposed",
+      "sourceNote": "noise without DTMF produces no digits",
+      "statement": "noise-only input produces no digits (any sigma)",
+      "status": "not met",
+      "tests": "IT-NG-02",
+      "threshold": {
+        "unit": "digits",
+        "value": 0
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "negative.single-frequency.json"
+      ],
+      "id": "REQ-NG-single",
+      "measured": {
+        "nominalEmitting": {
+          "697": 0,
+          "770": 0,
+          "852": 16,
+          "941": 16,
+          "1209": 16,
+          "1336": 0,
+          "1477": 0,
+          "1633": 0
+        },
+        "sweepEmitting": 32
+      },
+      "source": "analytic",
+      "sourceNote": "DTMF needs one tone from each group",
+      "statement": "a single tone never decodes as a digit",
+      "status": "not met",
+      "tests": "IT-NG-04",
+      "threshold": {
+        "unit": "digits",
+        "value": 0
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "negative.aliasing.json"
+      ],
+      "id": "REQ-NG-alias",
+      "measured": {
+        "44100": "108/108",
+        "48000": "132/132"
+      },
+      "source": "proposed",
+      "sourceNote": "content above 4 kHz never decodes as a digit",
+      "statement": "content above 4 kHz never decodes as a digit",
+      "status": "not met",
+      "tests": "IT-NG-09",
+      "threshold": {
+        "unit": "digits",
+        "value": 0
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "wav.passband-alias.json"
+      ],
+      "id": "REQ-WR-passband",
+      "measured": {
+        "11025": [
+          -0.632,
+          -0.1148
+        ],
+        "16000": [
+          -0.0005,
+          -0.0005
+        ],
+        "22050": [
+          -0.1575,
+          -0.029
+        ],
+        "32000": [
+          -0.0005,
+          -0.0005
+        ],
+        "44100": [
+          -0.0397,
+          -0.0076
+        ],
+        "48000": [
+          -0.0005,
+          -0.0005
+        ]
+      },
+      "source": "proposed",
+      "sourceNote": "DTMF band gain within ±0.5 dB",
+      "statement": "resampler gain within ±0.5 dB across the DTMF band",
+      "status": "not met",
+      "tests": "IT-WR-04",
+      "threshold": {
+        "unit": "dB",
+        "value": 0.5
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "wav.passband-alias.json"
+      ],
+      "id": "REQ-WR-alias",
+      "measured": {
+        "16000": 0.0005,
+        "22050": 2.4519,
+        "32000": 0.0005,
+        "44100": 0.6002,
+        "48000": 0.0005
+      },
+      "source": "proposed",
+      "sourceNote": "images attenuated by >= 40 dB",
+      "statement": "images folding into the DTMF band attenuated by >= 40 dB",
+      "status": "not met",
+      "tests": "IT-WR-06",
+      "threshold": {
+        "unit": "dB",
+        "value": 40
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "wav.round-trip-8k.json",
+        "wav.multi-rate-pipeline.json"
+      ],
+      "id": "REQ-WR-multirate",
+      "measured": {
+        "multiRateAllExact": true,
+        "wav8k": "0123456789*#"
+      },
+      "source": "analytic",
+      "sourceNote": "every clean, well-formed sequence decodes exactly",
+      "statement": "clean WAV input at 8-48 kHz decodes exactly on every path",
+      "status": "met",
+      "tests": "IT-WR-01/03",
+      "threshold": {
+        "unit": "fraction",
+        "value": 1
+      }
+    },
+    {
+      "deterministic": true,
+      "evidence": [
+        "noise.snr-sweep.json"
+      ],
+      "id": "REQ-NZ-highSnr",
+      "measured": {
+        "A@20dB": {
+          "hi": 1,
+          "k": 360,
+          "lo": 0.989442,
+          "n": 360,
+          "p": 1
+        },
+        "A@25dB": {
+          "hi": 1,
+          "k": 360,
+          "lo": 0.989442,
+          "n": 360,
+          "p": 1
+        },
+        "A@30dB": {
+          "hi": 1,
+          "k": 360,
+          "lo": 0.989442,
+          "n": 360,
+          "p": 1
+        },
+        "B@20dB": {
+          "hi": 0.888118,
+          "k": 308,
+          "lo": 0.815485,
+          "n": 360,
+          "p": 0.855556
+        },
+        "B@25dB": {
+          "hi": 1,
+          "k": 360,
+          "lo": 0.989442,
+          "n": 360,
+          "p": 1
+        },
+        "B@30dB": {
+          "hi": 1,
+          "k": 360,
+          "lo": 0.989442,
+          "n": 360,
+          "p": 1
+        }
+      },
+      "source": "proposed",
+      "sourceNote": "exact accuracy >= 0.99 at SNR >= 20 dB in both protocols",
+      "statement": "exact accuracy >= 0.99 at SNR >= 20 dB (protocols A and B)",
+      "status": "not met",
+      "tests": "IT-NZ-04",
+      "threshold": {
+        "snrDb": 20,
+        "unit": "fraction",
+        "value": 0.99
+      }
+    },
+    {
+      "deterministic": false,
+      "evidence": [
+        "performance.processing-time.json"
+      ],
+      "id": "REQ-SP-realtime",
+      "measured": {
+        "decode": 0.00173363,
+        "decodeAudioFile": 0.00494239
+      },
+      "source": "analytic",
+      "sourceNote": "decoding must be faster than real time",
+      "statement": "decoding faster than real time (machine-dependent; not part of determinism checks)",
+      "status": "met",
+      "tests": "IT-SP-03",
+      "threshold": {
+        "unit": "ratio",
+        "value": 1
+      }
+    }
+  ]
+}

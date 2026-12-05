@@ -1,0 +1,1320 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:27.161Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "noise.snr-sweep",
+    "params": {
+      "amplitude": 0.35,
+      "padMs": 100,
+      "protocolA": "generateDTMFTone(key, 100, 0.35) -> addAWGN(snr) [app noise, seeded Math.random] -> decodeAudioSamples; no padding",
+      "protocolB": "100 ms silence + tone + 100 ms silence; harness white noise over whole buffer, sigma = RMS(tone)/10^(snr/20)",
+      "protocols": [
+        "A",
+        "B"
+      ],
+      "seeds": 3,
+      "sigmaAtSnr": {
+        "0": 0.175,
+        "5": 0.09841,
+        "10": 0.05534,
+        "15": 0.03112,
+        "20": 0.0175,
+        "25": 0.009841,
+        "30": 0.005534,
+        "-10": 0.553399,
+        "-5": 0.311199
+      },
+      "snrsDb": [
+        -10,
+        -5,
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30
+      ],
+      "toneMs": 100,
+      "trialSeed": "deriveSeed(\"P2\", \"noise.snr-sweep\", protocol, snr, seedIndex, key, trial)",
+      "trialsPerKeyPerSeed": 10
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 1698505836,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "gateCrossingSnrDb": 21.339,
+      "note": "In protocol B the silent padding contains noise of the same sigma. When sigma >= 0.015 (SNR <= ~21 dB here) noise-only frames pass the RMS gate and can produce false insertions; for sigma well below 0.015 they cannot."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "A": {
+        "0": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "5": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "10": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "15": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "20": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "25": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "30": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "-10": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.835517,
+              "k": 287,
+              "lo": 0.752652,
+              "n": 360,
+              "p": 0.797222
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 0.897938,
+              "k": 312,
+              "lo": 0.827652,
+              "n": 360,
+              "p": 0.866667
+            }
+          },
+          "counts": {
+            "deletions": 46,
+            "exactMatches": 287,
+            "hits": 312,
+            "hypothesisSymbols": 339,
+            "insertions": 25,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 2,
+            "trials": 360
+          },
+          "digitErrorRate": 0.202778,
+          "exactSequenceAccuracy": 0.797222,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.069444,
+          "missRate": 0.127778,
+          "perSeed": [
+            {
+              "exact": 104,
+              "insertions": 6,
+              "misses": 10,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 85,
+              "insertions": 12,
+              "misses": 21,
+              "seedIndex": 1,
+              "substitutions": 2,
+              "trials": 120
+            },
+            {
+              "exact": 98,
+              "insertions": 7,
+              "misses": 15,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.920354,
+          "substitutionRate": 0.005556,
+          "truePositiveRate": 0.866667
+        },
+        "-5": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.998475,
+              "k": 358,
+              "lo": 0.979973,
+              "n": 360,
+              "p": 0.994444
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 0.999509,
+              "k": 359,
+              "lo": 0.984436,
+              "n": 360,
+              "p": 0.997222
+            }
+          },
+          "counts": {
+            "deletions": 1,
+            "exactMatches": 358,
+            "hits": 359,
+            "hypothesisSymbols": 360,
+            "insertions": 1,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.005556,
+          "exactSequenceAccuracy": 0.994444,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.002778,
+          "missRate": 0.002778,
+          "perSeed": [
+            {
+              "exact": 119,
+              "insertions": 0,
+              "misses": 1,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 119,
+              "insertions": 1,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.997222,
+          "substitutionRate": 0,
+          "truePositiveRate": 0.997222
+        }
+      },
+      "B": {
+        "0": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.89549,
+              "k": 311,
+              "lo": 0.824604,
+              "n": 360,
+              "p": 0.863889
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 311,
+            "hits": 360,
+            "hypothesisSymbols": 409,
+            "insertions": 49,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.136111,
+          "exactSequenceAccuracy": 0.863889,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.136111,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 103,
+              "insertions": 17,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 104,
+              "insertions": 16,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 104,
+              "insertions": 16,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.880196,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "5": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.912519,
+              "k": 318,
+              "lo": 0.846053,
+              "n": 360,
+              "p": 0.883333
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 318,
+            "hits": 360,
+            "hypothesisSymbols": 404,
+            "insertions": 44,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.122222,
+          "exactSequenceAccuracy": 0.883333,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.122222,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 108,
+              "insertions": 13,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 105,
+              "insertions": 16,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 105,
+              "insertions": 15,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.891089,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "10": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.89549,
+              "k": 311,
+              "lo": 0.824604,
+              "n": 360,
+              "p": 0.863889
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 311,
+            "hits": 360,
+            "hypothesisSymbols": 411,
+            "insertions": 51,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.141667,
+          "exactSequenceAccuracy": 0.863889,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.141667,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 103,
+              "insertions": 17,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 102,
+              "insertions": 20,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 106,
+              "insertions": 14,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.875912,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "15": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.878226,
+              "k": 304,
+              "lo": 0.80339,
+              "n": 360,
+              "p": 0.844444
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 304,
+            "hits": 360,
+            "hypothesisSymbols": 417,
+            "insertions": 57,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.158333,
+          "exactSequenceAccuracy": 0.844444,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.158333,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 103,
+              "insertions": 18,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 93,
+              "insertions": 27,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 108,
+              "insertions": 12,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.863309,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "20": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.888118,
+              "k": 308,
+              "lo": 0.815485,
+              "n": 360,
+              "p": 0.855556
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 308,
+            "hits": 360,
+            "hypothesisSymbols": 413,
+            "insertions": 53,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.147222,
+          "exactSequenceAccuracy": 0.855556,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.147222,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 103,
+              "insertions": 17,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 97,
+              "insertions": 24,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 108,
+              "insertions": 12,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.871671,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "25": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "30": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 360,
+            "hits": 360,
+            "hypothesisSymbols": 360,
+            "insertions": 0,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0,
+          "exactSequenceAccuracy": 1,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 120,
+              "insertions": 0,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 1,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        },
+        "-10": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.662727,
+              "k": 221,
+              "lo": 0.562646,
+              "n": 360,
+              "p": 0.613889
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 0.92689,
+              "k": 324,
+              "lo": 0.864663,
+              "n": 360,
+              "p": 0.9
+            }
+          },
+          "counts": {
+            "deletions": 29,
+            "exactMatches": 221,
+            "hits": 324,
+            "hypothesisSymbols": 453,
+            "insertions": 122,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 7,
+            "trials": 360
+          },
+          "digitErrorRate": 0.438889,
+          "exactSequenceAccuracy": 0.613889,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.338889,
+          "missRate": 0.080556,
+          "perSeed": [
+            {
+              "exact": 73,
+              "insertions": 42,
+              "misses": 12,
+              "seedIndex": 0,
+              "substitutions": 1,
+              "trials": 120
+            },
+            {
+              "exact": 78,
+              "insertions": 37,
+              "misses": 7,
+              "seedIndex": 1,
+              "substitutions": 4,
+              "trials": 120
+            },
+            {
+              "exact": 70,
+              "insertions": 43,
+              "misses": 10,
+              "seedIndex": 2,
+              "substitutions": 2,
+              "trials": 120
+            }
+          ],
+          "precision": 0.715232,
+          "substitutionRate": 0.019444,
+          "truePositiveRate": 0.9
+        },
+        "-5": {
+          "confidence95": {
+            "exactSequenceAccuracy": {
+              "hi": 0.900382,
+              "k": 313,
+              "lo": 0.830706,
+              "n": 360,
+              "p": 0.869444
+            },
+            "falsePositiveRate": null,
+            "truePositiveRate": {
+              "hi": 1,
+              "k": 360,
+              "lo": 0.989442,
+              "n": 360,
+              "p": 1
+            }
+          },
+          "counts": {
+            "deletions": 0,
+            "exactMatches": 313,
+            "hits": 360,
+            "hypothesisSymbols": 412,
+            "insertions": 52,
+            "negativeDurationSec": 0,
+            "negativeFalseSymbols": 0,
+            "negativeTrials": 0,
+            "negativeTrialsWithOutput": 0,
+            "referenceSymbols": 360,
+            "substitutions": 0,
+            "trials": 360
+          },
+          "digitErrorRate": 0.144444,
+          "exactSequenceAccuracy": 0.869444,
+          "falseAlarmsPerMinute": null,
+          "falsePositiveRate": null,
+          "insertionRate": 0.144444,
+          "missRate": 0,
+          "perSeed": [
+            {
+              "exact": 106,
+              "insertions": 14,
+              "misses": 0,
+              "seedIndex": 0,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 107,
+              "insertions": 15,
+              "misses": 0,
+              "seedIndex": 1,
+              "substitutions": 0,
+              "trials": 120
+            },
+            {
+              "exact": 100,
+              "insertions": 23,
+              "misses": 0,
+              "seedIndex": 2,
+              "substitutions": 0,
+              "trials": 120
+            }
+          ],
+          "precision": 0.873786,
+          "substitutionRate": 0,
+          "truePositiveRate": 1
+        }
+      }
+    },
+    "scope": "noisy",
+    "section": "E"
+  }
+}

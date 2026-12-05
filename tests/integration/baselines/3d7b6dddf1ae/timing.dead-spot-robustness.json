@@ -1,0 +1,151 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:12.355Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.dead-spot-robustness",
+    "params": {
+      "deviations": "-1.5% .. +1.5% step 0.1%",
+      "fromPermille": -15,
+      "padMs": 50,
+      "randomised": "phaseLow, phaseHigh ~ U(0, 2pi); onset offset ~ U{0..79}",
+      "toPermille": 15,
+      "toneMs": 100,
+      "trials": 16
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 4131282336,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "perKey": {
+        "0": {
+          "pointsBelowFullAcceptance": []
+        },
+        "1": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.25,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.75,
+              "deviation": 0.014
+            }
+          ]
+        },
+        "2": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.9375,
+              "deviation": 0.011
+            }
+          ]
+        },
+        "3": {
+          "pointsBelowFullAcceptance": []
+        },
+        "4": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.4375,
+              "deviation": 0.013
+            }
+          ]
+        },
+        "5": {
+          "pointsBelowFullAcceptance": []
+        },
+        "6": {
+          "pointsBelowFullAcceptance": []
+        },
+        "7": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.75,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.875,
+              "deviation": 0.014
+            }
+          ]
+        },
+        "8": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.1875,
+              "deviation": 0.01
+            },
+            {
+              "acceptedFraction": 0.0625,
+              "deviation": 0.011
+            }
+          ]
+        },
+        "9": {
+          "pointsBelowFullAcceptance": []
+        },
+        "#": {
+          "pointsBelowFullAcceptance": []
+        },
+        "*": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.5625,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.625,
+              "deviation": 0.014
+            }
+          ]
+        }
+      },
+      "worst": {
+        "acceptedFraction": 0.0625,
+        "deviation": 0.011,
+        "key": "8"
+      }
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

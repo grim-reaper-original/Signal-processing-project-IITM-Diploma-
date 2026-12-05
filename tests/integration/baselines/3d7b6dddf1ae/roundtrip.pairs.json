@@ -1,0 +1,381 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:43:56.877Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "roundtrip.pairs",
+    "params": {
+      "amplitude": 0.5,
+      "encoder": "generateSequence (application)",
+      "padMs": 100,
+      "pausesMs": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        45,
+        50,
+        60,
+        80,
+        100
+      ],
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 1086215034,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "byPause": {
+        "0": {
+          "exact": 132,
+          "failures": [
+            {
+              "decoded": "1",
+              "sequence": "11"
+            },
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "4",
+              "sequence": "44"
+            },
+            {
+              "decoded": "5",
+              "sequence": "55"
+            },
+            {
+              "decoded": "6",
+              "sequence": "66"
+            },
+            {
+              "decoded": "7",
+              "sequence": "77"
+            },
+            {
+              "decoded": "8",
+              "sequence": "88"
+            },
+            {
+              "decoded": "9",
+              "sequence": "99"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            },
+            {
+              "decoded": "0",
+              "sequence": "00"
+            },
+            {
+              "decoded": "#",
+              "sequence": "##"
+            }
+          ],
+          "total": 144
+        },
+        "10": {
+          "exact": 132,
+          "failures": [
+            {
+              "decoded": "1",
+              "sequence": "11"
+            },
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "4",
+              "sequence": "44"
+            },
+            {
+              "decoded": "5",
+              "sequence": "55"
+            },
+            {
+              "decoded": "6",
+              "sequence": "66"
+            },
+            {
+              "decoded": "7",
+              "sequence": "77"
+            },
+            {
+              "decoded": "8",
+              "sequence": "88"
+            },
+            {
+              "decoded": "9",
+              "sequence": "99"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            },
+            {
+              "decoded": "0",
+              "sequence": "00"
+            },
+            {
+              "decoded": "#",
+              "sequence": "##"
+            }
+          ],
+          "total": 144
+        },
+        "20": {
+          "exact": 132,
+          "failures": [
+            {
+              "decoded": "1",
+              "sequence": "11"
+            },
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "4",
+              "sequence": "44"
+            },
+            {
+              "decoded": "5",
+              "sequence": "55"
+            },
+            {
+              "decoded": "6",
+              "sequence": "66"
+            },
+            {
+              "decoded": "7",
+              "sequence": "77"
+            },
+            {
+              "decoded": "8",
+              "sequence": "88"
+            },
+            {
+              "decoded": "9",
+              "sequence": "99"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            },
+            {
+              "decoded": "0",
+              "sequence": "00"
+            },
+            {
+              "decoded": "#",
+              "sequence": "##"
+            }
+          ],
+          "total": 144
+        },
+        "30": {
+          "exact": 132,
+          "failures": [
+            {
+              "decoded": "1",
+              "sequence": "11"
+            },
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "4",
+              "sequence": "44"
+            },
+            {
+              "decoded": "5",
+              "sequence": "55"
+            },
+            {
+              "decoded": "6",
+              "sequence": "66"
+            },
+            {
+              "decoded": "7",
+              "sequence": "77"
+            },
+            {
+              "decoded": "8",
+              "sequence": "88"
+            },
+            {
+              "decoded": "9",
+              "sequence": "99"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            },
+            {
+              "decoded": "0",
+              "sequence": "00"
+            },
+            {
+              "decoded": "#",
+              "sequence": "##"
+            }
+          ],
+          "total": 144
+        },
+        "40": {
+          "exact": 132,
+          "failures": [
+            {
+              "decoded": "1",
+              "sequence": "11"
+            },
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "4",
+              "sequence": "44"
+            },
+            {
+              "decoded": "5",
+              "sequence": "55"
+            },
+            {
+              "decoded": "6",
+              "sequence": "66"
+            },
+            {
+              "decoded": "7",
+              "sequence": "77"
+            },
+            {
+              "decoded": "8",
+              "sequence": "88"
+            },
+            {
+              "decoded": "9",
+              "sequence": "99"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            },
+            {
+              "decoded": "0",
+              "sequence": "00"
+            },
+            {
+              "decoded": "#",
+              "sequence": "##"
+            }
+          ],
+          "total": 144
+        },
+        "45": {
+          "exact": 141,
+          "failures": [
+            {
+              "decoded": "2",
+              "sequence": "22"
+            },
+            {
+              "decoded": "3",
+              "sequence": "33"
+            },
+            {
+              "decoded": "*",
+              "sequence": "**"
+            }
+          ],
+          "total": 144
+        },
+        "50": {
+          "exact": 144,
+          "failures": [],
+          "total": 144
+        },
+        "60": {
+          "exact": 144,
+          "failures": [],
+          "total": 144
+        },
+        "80": {
+          "exact": 144,
+          "failures": [],
+          "total": 144
+        },
+        "100": {
+          "exact": 144,
+          "failures": [],
+          "total": 144
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "A"
+  }
+}

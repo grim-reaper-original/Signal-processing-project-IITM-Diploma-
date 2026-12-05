@@ -1,0 +1,404 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:15.775Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "negative.noise-only",
+    "params": {
+      "chunkSeconds": 1,
+      "generator": "harness Rng.gaussian",
+      "secondsPerSeed": 60,
+      "seeds": 3,
+      "sigmas": {
+        "gate0p0100": 0.01,
+        "gate0p0149": 0.0149,
+        "gate0p0150": 0.015,
+        "gate0p0200": 0.02,
+        "snr-10dB": 0.553399,
+        "snr-5dB": 0.311199,
+        "snr0dB": 0.175,
+        "snr10dB": 0.05534,
+        "snr15dB": 0.03112,
+        "snr20dB": 0.0175,
+        "snr25dB": 0.009841,
+        "snr30dB": 0.005534,
+        "snr5dB": 0.09841
+      },
+      "trial": "each 1 s chunk decoded independently"
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 1848834721,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Frames are rejected when RMS < 0.015. For sigma = 0.01 the 320-sample frame RMS has standard deviation about sigma / sqrt(640) = 0.0004, so exceeding 0.015 is a > 12 sigma event: no false digits are expected. Above the gate, only the relative dominance test remains."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "bySigma": {
+        "gate0p0100": {
+          "confidence95": {
+            "hi": 0.020895,
+            "k": 0,
+            "lo": 0,
+            "n": 180,
+            "p": 0
+          },
+          "decodedDigits": {},
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "oneSecondTrialFalsePositiveRate": 0,
+          "secondsTested": 180,
+          "sigma": 0.01
+        },
+        "gate0p0149": {
+          "confidence95": {
+            "hi": 0.433506,
+            "k": 65,
+            "lo": 0.294521,
+            "n": 180,
+            "p": 0.361111
+          },
+          "decodedDigits": {
+            "0": 6,
+            "1": 8,
+            "2": 7,
+            "3": 7,
+            "4": 6,
+            "5": 8,
+            "6": 7,
+            "7": 6,
+            "8": 5,
+            "9": 12,
+            "#": 6,
+            "*": 3
+          },
+          "falseAlarmsPerMinute": 27,
+          "falseDigits": 81,
+          "oneSecondTrialFalsePositiveRate": 0.361111,
+          "secondsTested": 180,
+          "sigma": 0.0149
+        },
+        "gate0p0150": {
+          "confidence95": {
+            "hi": 0.478532,
+            "k": 73,
+            "lo": 0.336526,
+            "n": 180,
+            "p": 0.405556
+          },
+          "decodedDigits": {
+            "0": 5,
+            "1": 5,
+            "2": 7,
+            "3": 5,
+            "4": 10,
+            "5": 12,
+            "6": 15,
+            "7": 4,
+            "8": 10,
+            "9": 6,
+            "#": 8,
+            "*": 5
+          },
+          "falseAlarmsPerMinute": 30.666667,
+          "falseDigits": 92,
+          "oneSecondTrialFalsePositiveRate": 0.405556,
+          "secondsTested": 180,
+          "sigma": 0.015
+        },
+        "gate0p0200": {
+          "confidence95": {
+            "hi": 0.772366,
+            "k": 128,
+            "lo": 0.641034,
+            "n": 180,
+            "p": 0.711111
+          },
+          "decodedDigits": {
+            "0": 24,
+            "1": 13,
+            "2": 21,
+            "3": 13,
+            "4": 24,
+            "5": 18,
+            "6": 25,
+            "7": 14,
+            "8": 19,
+            "9": 19,
+            "#": 15,
+            "*": 24
+          },
+          "falseAlarmsPerMinute": 76.333333,
+          "falseDigits": 229,
+          "oneSecondTrialFalsePositiveRate": 0.711111,
+          "secondsTested": 180,
+          "sigma": 0.02
+        },
+        "snr-10dB": {
+          "confidence95": {
+            "hi": 0.807587,
+            "k": 135,
+            "lo": 0.681965,
+            "n": 180,
+            "p": 0.75
+          },
+          "decodedDigits": {
+            "0": 15,
+            "1": 19,
+            "2": 24,
+            "3": 25,
+            "4": 29,
+            "5": 22,
+            "6": 17,
+            "7": 19,
+            "8": 21,
+            "9": 18,
+            "#": 18,
+            "*": 20
+          },
+          "falseAlarmsPerMinute": 82.333333,
+          "falseDigits": 247,
+          "oneSecondTrialFalsePositiveRate": 0.75,
+          "secondsTested": 180,
+          "sigma": 0.553399
+        },
+        "snr-5dB": {
+          "confidence95": {
+            "hi": 0.746854,
+            "k": 123,
+            "lo": 0.612151,
+            "n": 180,
+            "p": 0.683333
+          },
+          "decodedDigits": {
+            "0": 22,
+            "1": 16,
+            "2": 17,
+            "3": 20,
+            "4": 17,
+            "5": 23,
+            "6": 17,
+            "7": 17,
+            "8": 11,
+            "9": 17,
+            "#": 15,
+            "*": 23
+          },
+          "falseAlarmsPerMinute": 71.666667,
+          "falseDigits": 215,
+          "oneSecondTrialFalsePositiveRate": 0.683333,
+          "secondsTested": 180,
+          "sigma": 0.311199
+        },
+        "snr0dB": {
+          "confidence95": {
+            "hi": 0.746854,
+            "k": 123,
+            "lo": 0.612151,
+            "n": 180,
+            "p": 0.683333
+          },
+          "decodedDigits": {
+            "0": 21,
+            "1": 10,
+            "2": 17,
+            "3": 18,
+            "4": 19,
+            "5": 20,
+            "6": 11,
+            "7": 18,
+            "8": 16,
+            "9": 18,
+            "#": 15,
+            "*": 22
+          },
+          "falseAlarmsPerMinute": 68.333333,
+          "falseDigits": 205,
+          "oneSecondTrialFalsePositiveRate": 0.683333,
+          "secondsTested": 180,
+          "sigma": 0.175
+        },
+        "snr10dB": {
+          "confidence95": {
+            "hi": 0.762195,
+            "k": 126,
+            "lo": 0.629447,
+            "n": 180,
+            "p": 0.7
+          },
+          "decodedDigits": {
+            "0": 18,
+            "1": 16,
+            "2": 18,
+            "3": 17,
+            "4": 18,
+            "5": 14,
+            "6": 10,
+            "7": 19,
+            "8": 17,
+            "9": 20,
+            "#": 18,
+            "*": 18
+          },
+          "falseAlarmsPerMinute": 67.666667,
+          "falseDigits": 203,
+          "oneSecondTrialFalsePositiveRate": 0.7,
+          "secondsTested": 180,
+          "sigma": 0.05534
+        },
+        "snr15dB": {
+          "confidence95": {
+            "hi": 0.817534,
+            "k": 137,
+            "lo": 0.693776,
+            "n": 180,
+            "p": 0.761111
+          },
+          "decodedDigits": {
+            "0": 24,
+            "1": 20,
+            "2": 21,
+            "3": 24,
+            "4": 18,
+            "5": 10,
+            "6": 12,
+            "7": 19,
+            "8": 28,
+            "9": 17,
+            "#": 11,
+            "*": 23
+          },
+          "falseAlarmsPerMinute": 75.666667,
+          "falseDigits": 227,
+          "oneSecondTrialFalsePositiveRate": 0.761111,
+          "secondsTested": 180,
+          "sigma": 0.03112
+        },
+        "snr20dB": {
+          "confidence95": {
+            "hi": 0.736572,
+            "k": 121,
+            "lo": 0.600675,
+            "n": 180,
+            "p": 0.672222
+          },
+          "decodedDigits": {
+            "0": 16,
+            "1": 21,
+            "2": 16,
+            "3": 18,
+            "4": 20,
+            "5": 16,
+            "6": 15,
+            "7": 17,
+            "8": 18,
+            "9": 13,
+            "#": 28,
+            "*": 20
+          },
+          "falseAlarmsPerMinute": 72.666667,
+          "falseDigits": 218,
+          "oneSecondTrialFalsePositiveRate": 0.672222,
+          "secondsTested": 180,
+          "sigma": 0.0175
+        },
+        "snr25dB": {
+          "confidence95": {
+            "hi": 0.020895,
+            "k": 0,
+            "lo": 0,
+            "n": 180,
+            "p": 0
+          },
+          "decodedDigits": {},
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "oneSecondTrialFalsePositiveRate": 0,
+          "secondsTested": 180,
+          "sigma": 0.009841
+        },
+        "snr30dB": {
+          "confidence95": {
+            "hi": 0.020895,
+            "k": 0,
+            "lo": 0,
+            "n": 180,
+            "p": 0
+          },
+          "decodedDigits": {},
+          "falseAlarmsPerMinute": 0,
+          "falseDigits": 0,
+          "oneSecondTrialFalsePositiveRate": 0,
+          "secondsTested": 180,
+          "sigma": 0.005534
+        },
+        "snr5dB": {
+          "confidence95": {
+            "hi": 0.757092,
+            "k": 125,
+            "lo": 0.62367,
+            "n": 180,
+            "p": 0.694444
+          },
+          "decodedDigits": {
+            "0": 11,
+            "1": 19,
+            "2": 22,
+            "3": 24,
+            "4": 20,
+            "5": 9,
+            "6": 11,
+            "7": 12,
+            "8": 20,
+            "9": 21,
+            "#": 16,
+            "*": 25
+          },
+          "falseAlarmsPerMinute": 70,
+          "falseDigits": 210,
+          "oneSecondTrialFalsePositiveRate": 0.694444,
+          "secondsTested": 180,
+          "sigma": 0.09841
+        }
+      }
+    },
+    "scope": "noise-only",
+    "section": "C"
+  }
+}

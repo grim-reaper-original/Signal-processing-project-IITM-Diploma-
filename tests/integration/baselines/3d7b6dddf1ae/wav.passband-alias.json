@@ -1,0 +1,783 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:20.425Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "wav.passband-alias",
+    "params": {
+      "amplitude": 0.5,
+      "estimator": "single-bin DFT over the 8000 output samples",
+      "rates": [
+        11025,
+        16000,
+        22050,
+        32000,
+        44100,
+        48000
+      ],
+      "signal": "1 s sine at the source rate, written by createWavBlob, parsed by the harness, resampled by resampleAudio"
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3325380849,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Integer ratios (16k, 32k, 48k) are plain decimation: pass-band 0 dB (up to 16-bit quantisation) and alias rejection 0 dB. Non-integer ratios: gain between min_mu Re{((1-mu) + mu e^{jw}) e^{-j mu w}} and 1."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "byRate": {
+        "11025": {
+          "aliasRejectionMaxDb": null,
+          "aliasRejectionMinDb": null,
+          "images": [],
+          "imagesTested": 0,
+          "passbandDb": {
+            "697": -0.1148,
+            "770": -0.1401,
+            "852": -0.1715,
+            "941": -0.2091,
+            "1209": -0.3455,
+            "1336": -0.4221,
+            "1477": -0.5164,
+            "1633": -0.632
+          },
+          "passbandMaxDb": -0.1148,
+          "passbandMinDb": -0.632
+        },
+        "16000": {
+          "aliasRejectionMaxDb": 0.0005,
+          "aliasRejectionMinDb": 0.0005,
+          "images": [
+            {
+              "aliasHz": 697,
+              "imageHz": 7303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 7230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 7148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 7059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 6791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 6664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 6523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 6367,
+              "rejectionDb": 0.0005
+            }
+          ],
+          "imagesTested": 8,
+          "passbandDb": {
+            "697": -0.0005,
+            "770": -0.0005,
+            "852": -0.0005,
+            "941": -0.0005,
+            "1209": -0.0005,
+            "1336": -0.0005,
+            "1477": -0.0005,
+            "1633": -0.0005
+          },
+          "passbandMaxDb": -0.0005,
+          "passbandMinDb": -0.0005
+        },
+        "22050": {
+          "aliasRejectionMaxDb": 5.8443,
+          "aliasRejectionMinDb": 2.4519,
+          "images": [
+            {
+              "aliasHz": 697,
+              "imageHz": 7303,
+              "rejectionDb": 3.2565
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 8697,
+              "rejectionDb": 4.6984
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 7230,
+              "rejectionDb": 3.1892
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 8770,
+              "rejectionDb": 4.7824
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 7148,
+              "rejectionDb": 3.1145
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 8852,
+              "rejectionDb": 4.8778
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 7059,
+              "rejectionDb": 3.0346
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 8941,
+              "rejectionDb": 4.9827
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 6791,
+              "rejectionDb": 2.8008
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 9209,
+              "rejectionDb": 5.3065
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 6664,
+              "rejectionDb": 2.6936
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 9336,
+              "rejectionDb": 5.4643
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 6523,
+              "rejectionDb": 2.5774
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 9477,
+              "rejectionDb": 5.6427
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 6367,
+              "rejectionDb": 2.4519
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 9633,
+              "rejectionDb": 5.8443
+            }
+          ],
+          "imagesTested": 16,
+          "passbandDb": {
+            "697": -0.029,
+            "770": -0.0353,
+            "852": -0.0432,
+            "941": -0.0525,
+            "1209": -0.0865,
+            "1336": -0.1055,
+            "1477": -0.1289,
+            "1633": -0.1575
+          },
+          "passbandMaxDb": -0.029,
+          "passbandMinDb": -0.1575
+        },
+        "32000": {
+          "aliasRejectionMaxDb": 0.0005,
+          "aliasRejectionMinDb": 0.0005,
+          "images": [
+            {
+              "aliasHz": 697,
+              "imageHz": 7303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 8697,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 15303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 7230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 8770,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 15230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 7148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 8852,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 15148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 7059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 8941,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 15059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 6791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 9209,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 14791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 6664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 9336,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 14664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 6523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 9477,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 14523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 6367,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 9633,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 14367,
+              "rejectionDb": 0.0005
+            }
+          ],
+          "imagesTested": 24,
+          "passbandDb": {
+            "697": -0.0005,
+            "770": -0.0005,
+            "852": -0.0005,
+            "941": -0.0005,
+            "1209": -0.0005,
+            "1336": -0.0005,
+            "1477": -0.0005,
+            "1633": -0.0005
+          },
+          "passbandMaxDb": -0.0005,
+          "passbandMinDb": -0.0005
+        },
+        "44100": {
+          "aliasRejectionMaxDb": 4.8358,
+          "aliasRejectionMinDb": 0.6002,
+          "images": [
+            {
+              "aliasHz": 697,
+              "imageHz": 7303,
+              "rejectionDb": 0.7912
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 8697,
+              "rejectionDb": 1.1262
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 15303,
+              "rejectionDb": 3.5884
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 16697,
+              "rejectionDb": 4.3088
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 7230,
+              "rejectionDb": 0.7753
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 8770,
+              "rejectionDb": 1.1455
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 15230,
+              "rejectionDb": 3.5528
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 16770,
+              "rejectionDb": 4.3486
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 7148,
+              "rejectionDb": 0.7577
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 8852,
+              "rejectionDb": 1.1673
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 15148,
+              "rejectionDb": 3.5129
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 16852,
+              "rejectionDb": 4.3936
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 7059,
+              "rejectionDb": 0.7388
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 8941,
+              "rejectionDb": 1.1912
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 15059,
+              "rejectionDb": 3.47
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 16941,
+              "rejectionDb": 4.4427
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 6791,
+              "rejectionDb": 0.6833
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 9209,
+              "rejectionDb": 1.2647
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 14791,
+              "rejectionDb": 3.3426
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 17209,
+              "rejectionDb": 4.5926
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 6664,
+              "rejectionDb": 0.6579
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 9336,
+              "rejectionDb": 1.3004
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 14664,
+              "rejectionDb": 3.2831
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 17336,
+              "rejectionDb": 4.6647
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 6523,
+              "rejectionDb": 0.6301
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 9477,
+              "rejectionDb": 1.3406
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 14523,
+              "rejectionDb": 3.2178
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 17477,
+              "rejectionDb": 4.7455
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 6367,
+              "rejectionDb": 0.6002
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 9633,
+              "rejectionDb": 1.3858
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 14367,
+              "rejectionDb": 3.1464
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 17633,
+              "rejectionDb": 4.8358
+            }
+          ],
+          "imagesTested": 32,
+          "passbandDb": {
+            "697": -0.0076,
+            "770": -0.0092,
+            "852": -0.0111,
+            "941": -0.0135,
+            "1209": -0.0219,
+            "1336": -0.0267,
+            "1477": -0.0325,
+            "1633": -0.0397
+          },
+          "passbandMaxDb": -0.0076,
+          "passbandMinDb": -0.0397
+        },
+        "48000": {
+          "aliasRejectionMaxDb": 0.0005,
+          "aliasRejectionMinDb": 0.0005,
+          "images": [
+            {
+              "aliasHz": 697,
+              "imageHz": 7303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 8697,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 15303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 16697,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 697,
+              "imageHz": 23303,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 7230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 8770,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 15230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 16770,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 770,
+              "imageHz": 23230,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 7148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 8852,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 15148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 16852,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 852,
+              "imageHz": 23148,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 7059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 8941,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 15059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 16941,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 941,
+              "imageHz": 23059,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 6791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 9209,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 14791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 17209,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1209,
+              "imageHz": 22791,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 6664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 9336,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 14664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 17336,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1336,
+              "imageHz": 22664,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 6523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 9477,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 14523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 17477,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1477,
+              "imageHz": 22523,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 6367,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 9633,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 14367,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 17633,
+              "rejectionDb": 0.0005
+            },
+            {
+              "aliasHz": 1633,
+              "imageHz": 22367,
+              "rejectionDb": 0.0005
+            }
+          ],
+          "imagesTested": 40,
+          "passbandDb": {
+            "697": -0.0005,
+            "770": -0.0005,
+            "852": -0.0005,
+            "941": -0.0005,
+            "1209": -0.0005,
+            "1336": -0.0005,
+            "1477": -0.0005,
+            "1633": -0.0005
+          },
+          "passbandMaxDb": -0.0005,
+          "passbandMinDb": -0.0005
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "D"
+  }
+}

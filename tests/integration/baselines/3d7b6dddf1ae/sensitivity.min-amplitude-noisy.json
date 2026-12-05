@@ -1,0 +1,328 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "3d7b6dddf1aec8bfda3ca094a00523e8461e27bc72ff006851b5b2dd05edf8a6",
+      "files": [
+        {
+          "bytes": 4369,
+          "path": "js/dsp.js",
+          "sha256": "042d344698be25e4bc92bcdf4d03833a2a972e7f846eda888a4bdc0628c60036"
+        },
+        {
+          "bytes": 3389,
+          "path": "js/encoder.js",
+          "sha256": "5ef599a4bae32f39d01dfa7bd9c4a850b915f414d159bcfe96fa82e4769b6ffb"
+        },
+        {
+          "bytes": 5154,
+          "path": "js/decoder.js",
+          "sha256": "fa1a7c5c392109048810bd76e2aa0805a8469bb8baf3b51bd6e1e0b4fb658aea"
+        },
+        {
+          "bytes": 6621,
+          "path": "js/noise.js",
+          "sha256": "1ab26fbcabd92c46cc6178bc8dafb4cdd082284764eb1250bfd9b55b48a08860"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T04:44:33.161Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "sensitivity.min-amplitude-noisy",
+    "params": {
+      "amplitudes": "0.02..0.3 step 0.01",
+      "criterion": "exact accuracy >= 0.95 and Wilson 95% lower bound >= 0.90, for this and every larger grid amplitude",
+      "fromCenti": 2,
+      "seeds": 3,
+      "sigma": 0.02,
+      "toCenti": 30,
+      "toneMs": 200,
+      "trialsPerAmplitude": 144,
+      "trialsPerKeyPerSeed": 4
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 224390082,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "curve": [
+        {
+          "amplitude": 0.02,
+          "exact": 0.916667,
+          "exactLower95": 0.859992,
+          "insertionRate": 0.083333,
+          "meets": false,
+          "snrDb": -6.021,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.03,
+          "exact": 0.993056,
+          "exactLower95": 0.961715,
+          "insertionRate": 0.006944,
+          "meets": true,
+          "snrDb": -2.499,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.04,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 0,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.05,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 1.938,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.06,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 3.522,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.07,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 4.861,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.08,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 6.021,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.09,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 7.044,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.1,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 7.959,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.11,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 8.787,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.12,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 9.542,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.13,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 10.238,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.14,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 10.881,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.15,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 11.481,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.16,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 12.041,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.17,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 12.568,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.18,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 13.064,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.19,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 13.534,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.2,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 13.979,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.21,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 14.403,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.22,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 14.807,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.23,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 15.193,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.24,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 15.563,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.25,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 15.918,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.26,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 16.258,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.27,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 16.586,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.28,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 16.902,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.29,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 17.207,
+          "truePositiveRate": 1
+        },
+        {
+          "amplitude": 0.3,
+          "exact": 1,
+          "exactLower95": 0.974016,
+          "insertionRate": 0,
+          "meets": true,
+          "snrDb": 17.501,
+          "truePositiveRate": 1
+        }
+      ],
+      "minDetectableAmplitude": 0.03
+    },
+    "scope": "noisy",
+    "section": "F"
+  }
+}
