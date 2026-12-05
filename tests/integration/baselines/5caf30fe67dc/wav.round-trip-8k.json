@@ -1,0 +1,73 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:14.990Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "wav.round-trip-8k",
+    "params": {
+      "amplitude": 0.5,
+      "padMs": 100,
+      "pauseMs": 100,
+      "sequence": "0123456789*#",
+      "toneMs": 100
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3806219837,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "maxSampleErrorLsbBound": 2,
+      "note": "truncation (< 1 LSB) plus parser scale 1/32768 vs encoder 32767 (< 1 LSB)"
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "bytes": 40044,
+      "decoded": "0123456789*#",
+      "framesEqualSourceLength": true,
+      "header": {
+        "bitsPerSample": 16,
+        "channels": 1,
+        "frames": 20000,
+        "sampleRate": 8000
+      },
+      "maxSampleErrorLsb": 1.4922
+    },
+    "scope": "clean",
+    "section": "D"
+  }
+}

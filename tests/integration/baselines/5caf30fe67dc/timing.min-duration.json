@@ -1,0 +1,139 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:06.185Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.min-duration",
+    "params": {
+      "amplitude": 0.5,
+      "durationsMs": "1..60 step 1",
+      "fullOffsetCheckMs": [
+        20,
+        40
+      ],
+      "offsets": "0..70 step 10",
+      "padMs": 100
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3274939437,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Two consecutive valid 320-sample frames are needed. A frame is valid if RMS >= 0.015 and each group is dominant, which can hold for a frame only partly filled with tone (RMS of m tone samples ~ (A/2) sqrt(m/320)), so tones much shorter than one frame (40 ms) can be accepted."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "fullOffsetCheck": {
+        "20": {
+          "accepted": 960,
+          "fraction": 1,
+          "total": 960
+        },
+        "40": {
+          "accepted": 960,
+          "fraction": 1,
+          "total": 960
+        }
+      },
+      "perKey": {
+        "0": {
+          "acceptedAtAllOffsetsFromMs": 6,
+          "minAcceptedMsAtOffset0": 6,
+          "rejectedAtAllOffsetsUpToMs": 5
+        },
+        "1": {
+          "acceptedAtAllOffsetsFromMs": 6,
+          "minAcceptedMsAtOffset0": 6,
+          "rejectedAtAllOffsetsUpToMs": 5
+        },
+        "2": {
+          "acceptedAtAllOffsetsFromMs": 5,
+          "minAcceptedMsAtOffset0": 5,
+          "rejectedAtAllOffsetsUpToMs": 4
+        },
+        "3": {
+          "acceptedAtAllOffsetsFromMs": 5,
+          "minAcceptedMsAtOffset0": 5,
+          "rejectedAtAllOffsetsUpToMs": 4
+        },
+        "4": {
+          "acceptedAtAllOffsetsFromMs": 8,
+          "minAcceptedMsAtOffset0": 8,
+          "rejectedAtAllOffsetsUpToMs": 7
+        },
+        "5": {
+          "acceptedAtAllOffsetsFromMs": 8,
+          "minAcceptedMsAtOffset0": 8,
+          "rejectedAtAllOffsetsUpToMs": 7
+        },
+        "6": {
+          "acceptedAtAllOffsetsFromMs": 8,
+          "minAcceptedMsAtOffset0": 8,
+          "rejectedAtAllOffsetsUpToMs": 7
+        },
+        "7": {
+          "acceptedAtAllOffsetsFromMs": 7,
+          "minAcceptedMsAtOffset0": 7,
+          "rejectedAtAllOffsetsUpToMs": 6
+        },
+        "8": {
+          "acceptedAtAllOffsetsFromMs": 7,
+          "minAcceptedMsAtOffset0": 7,
+          "rejectedAtAllOffsetsUpToMs": 6
+        },
+        "9": {
+          "acceptedAtAllOffsetsFromMs": 7,
+          "minAcceptedMsAtOffset0": 7,
+          "rejectedAtAllOffsetsUpToMs": 6
+        },
+        "#": {
+          "acceptedAtAllOffsetsFromMs": 6,
+          "minAcceptedMsAtOffset0": 6,
+          "rejectedAtAllOffsetsUpToMs": 5
+        },
+        "*": {
+          "acceptedAtAllOffsetsFromMs": 5,
+          "minAcceptedMsAtOffset0": 5,
+          "rejectedAtAllOffsetsUpToMs": 4
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

@@ -1,6 +1,18 @@
 
 /* =========================================
    DTMF DIGITAL SIGNAL PROCESSING CORE
+
+   Tables (DTMF), tone synthesis and Goertzel
+   power measurement. No DOM or browser API.
+
+   Used by the application:
+     getDTMFFrequencies, generateDTMFTone,
+     goertzel, analyzeDTMF, getDTMFKey
+
+   Alternative detection path, currently NOT
+   used by the application (the decoder uses
+   validateDTMFFrame in decoder.js instead):
+     detectDTMFFrequencies, decodeDTMFFrame
    ========================================= */
 
 const DTMF = {
@@ -111,7 +123,10 @@ function analyzeDTMF(samples, sampleRate = DTMF.sampleRate) {
     return powers;
 }
 
-// Find the strongest low and high frequency components
+// Find the strongest low and high frequency components.
+// Alternative detection path: not called by the application, which
+// uses validateDTMFFrame (decoder.js) with its RMS gate and dominance
+// checks. Kept unchanged for reference and for direct testing.
 function detectDTMFFrequencies(powers) {
     let lowFrequency = null;
     let highFrequency = null;
@@ -164,7 +179,9 @@ function getDTMFKey(lowFrequency, highFrequency) {
     return key;
 }
 
-// Complete single-frame DTMF detection
+// Complete single-frame DTMF detection (no RMS gate, no dominance check).
+// Alternative detection path: not called by the application; see
+// validateDTMFFrame and decodeAudioSamples in decoder.js.
 function decodeDTMFFrame(samples, sampleRate = DTMF.sampleRate) {
     const powers = analyzeDTMF(samples, sampleRate);
 

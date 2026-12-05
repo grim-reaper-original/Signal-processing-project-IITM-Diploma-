@@ -1,0 +1,146 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:14.501Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "negative.dual-tone-grid",
+    "params": {
+      "ampEach": 0.25,
+      "highFromHz": 1100,
+      "highToHz": 1750,
+      "lowFromHz": 600,
+      "lowToHz": 1000,
+      "padMs": 100,
+      "stepHz": 10,
+      "toneMs": 300
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 1307008152,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "accepted": 1048,
+      "classes": {
+        "between": 393,
+        "beyondReject": 545,
+        "withinAccept": 110
+      },
+      "examplesBeyondReject": [
+        {
+          "decoded": "*",
+          "high": 1110,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1120,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1130,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1140,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1160,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1170,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "*",
+          "high": 1180,
+          "low": 600,
+          "maxDeviation": 0.3624
+        },
+        {
+          "decoded": "6",
+          "high": 1430,
+          "low": 600,
+          "maxDeviation": 0.2208
+        },
+        {
+          "decoded": "6",
+          "high": 1480,
+          "low": 600,
+          "maxDeviation": 0.2208
+        },
+        {
+          "decoded": "1",
+          "high": 1110,
+          "low": 610,
+          "maxDeviation": 0.1248
+        }
+      ],
+      "perKeyBeyondReject": {
+        "0": 22,
+        "1": 107,
+        "2": 61,
+        "3": 73,
+        "4": 21,
+        "5": 2,
+        "6": 12,
+        "7": 39,
+        "8": 10,
+        "9": 19,
+        "#": 30,
+        "*": 149
+      },
+      "tested": 2706
+    },
+    "scope": "negative",
+    "section": "C"
+  }
+}

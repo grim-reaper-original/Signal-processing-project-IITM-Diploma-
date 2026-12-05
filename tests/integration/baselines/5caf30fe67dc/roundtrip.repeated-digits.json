@@ -1,0 +1,163 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:00.974Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "roundtrip.repeated-digits",
+    "params": {
+      "amplitude": 0.5,
+      "padMs": 100,
+      "pausesMs": "0..100 step 1",
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3984660933,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Re-arming needs 2 consecutive invalid frames. A gap of P samples always contains at least floor((P - 320) / 80) whole frames on the 80-sample hop grid, so P >= 480 samples (60 ms) guarantees two fully silent frames for any alignment (50 ms if the gap starts on the hop grid). Shorter gaps can still work when partial frames fail the dominance test.",
+      "sufficientPauseMsAligned": 50,
+      "sufficientPauseMsAnyAlignment": 60
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "bestMinReliablePauseMs": 43,
+      "perKey": {
+        "0": {
+          "failureOutputs": [
+            "0"
+          ],
+          "firstSuccessMs": 45,
+          "minReliablePauseMs": 45,
+          "nonMonotonic": false
+        },
+        "1": {
+          "failureOutputs": [
+            "1"
+          ],
+          "firstSuccessMs": 45,
+          "minReliablePauseMs": 45,
+          "nonMonotonic": false
+        },
+        "2": {
+          "failureOutputs": [
+            "2"
+          ],
+          "firstSuccessMs": 46,
+          "minReliablePauseMs": 46,
+          "nonMonotonic": false
+        },
+        "3": {
+          "failureOutputs": [
+            "3"
+          ],
+          "firstSuccessMs": 46,
+          "minReliablePauseMs": 46,
+          "nonMonotonic": false
+        },
+        "4": {
+          "failureOutputs": [
+            "4"
+          ],
+          "firstSuccessMs": 43,
+          "minReliablePauseMs": 43,
+          "nonMonotonic": false
+        },
+        "5": {
+          "failureOutputs": [
+            "5"
+          ],
+          "firstSuccessMs": 43,
+          "minReliablePauseMs": 43,
+          "nonMonotonic": false
+        },
+        "6": {
+          "failureOutputs": [
+            "6"
+          ],
+          "firstSuccessMs": 43,
+          "minReliablePauseMs": 43,
+          "nonMonotonic": false
+        },
+        "7": {
+          "failureOutputs": [
+            "7"
+          ],
+          "firstSuccessMs": 44,
+          "minReliablePauseMs": 44,
+          "nonMonotonic": false
+        },
+        "8": {
+          "failureOutputs": [
+            "8"
+          ],
+          "firstSuccessMs": 44,
+          "minReliablePauseMs": 44,
+          "nonMonotonic": false
+        },
+        "9": {
+          "failureOutputs": [
+            "9"
+          ],
+          "firstSuccessMs": 44,
+          "minReliablePauseMs": 44,
+          "nonMonotonic": false
+        },
+        "#": {
+          "failureOutputs": [
+            "#"
+          ],
+          "firstSuccessMs": 45,
+          "minReliablePauseMs": 45,
+          "nonMonotonic": false
+        },
+        "*": {
+          "failureOutputs": [
+            "*"
+          ],
+          "firstSuccessMs": 46,
+          "minReliablePauseMs": 46,
+          "nonMonotonic": false
+        }
+      },
+      "worstMinReliablePauseMs": 46
+    },
+    "scope": "clean",
+    "section": "A"
+  }
+}

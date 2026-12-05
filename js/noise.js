@@ -2,14 +2,39 @@
 /* =========================================
    DTMF NOISE TESTING MODULE
    AWGN generation and SNR performance test
+
+   Layers:
+     noise generation   generateGaussianNoise, calculateSignalRMS,
+                        addAWGN (random source injectable,
+                        default Math.random)
+     parameters         readNoiseExperimentParameters (DOM),
+                        validateNoiseExperimentParameters
+     trial runner       runNoiseTrials (no DOM, no chart)
+     rendering          initializeNoiseChart, formatNoiseRow,
+                        formatNoiseSummary, resetNoiseResults,
+                        renderNoiseResults
+     controller         runNoiseExperiment (button handler)
    ========================================= */
 
 let noiseChart = null;
 
+// Keys drawn by the noise experiment (one uniform draw per trial).
+const NOISE_TEST_KEYS = [
+    "1", "2", "3",
+    "4", "5", "6",
+    "7", "8", "9",
+    "*", "0", "#"
+];
+
+// -----------------------------------------
+// NOISE GENERATION
+// -----------------------------------------
+
 // Generate Gaussian random noise using Box-Muller transform.
-function generateGaussianNoise() {
-    let u1 = Math.random();
-    let u2 = Math.random();
+// random: source of uniform [0, 1) values; two draws per call.
+function generateGaussianNoise(random = Math.random) {
+    let u1 = random();
+    let u2 = random();
 
     // Avoid logarithm of zero.
     u1 = Math.max(u1, 1e-12);
@@ -30,7 +55,8 @@ function calculateSignalRMS(samples) {
 }
 
 // Add AWGN to a signal at a specified SNR.
-function addAWGN(signal, snrDB) {
+// random: as for generateGaussianNoise; 2 draws per sample.
+function addAWGN(signal, snrDB, random = Math.random) {
     const signalRMS = calculateSignalRMS(signal);
 
     const snrLinear = Math.pow(10, snrDB / 10);
@@ -40,13 +66,17 @@ function addAWGN(signal, snrDB) {
     const noisySignal = new Float32Array(signal.length);
 
     for (let i = 0; i < signal.length; i++) {
-        const noise = generateGaussianNoise() * noiseRMS;
+        const noise = generateGaussianNoise(random) * noiseRMS;
 
         noisySignal[i] = signal[i] + noise;
     }
 
     return noisySignal;
 }
+
+// -----------------------------------------
+// RENDERING
+// -----------------------------------------
 
 // Create or update the accuracy-vs-SNR chart.
 function initializeNoiseChart(snrValues, accuracyValues) {
@@ -111,10 +141,12 @@ function initializeNoiseChart(snrValues, accuracyValues) {
     });
 }
 
-// Run the noise experiment.
-function runNoiseExperiment() {
-    const status = document.getElementById("noiseStatus");
+// -----------------------------------------
+// PARAMETERS
+// -----------------------------------------
 
+// Read the experiment settings from the form.
+function readNoiseExperimentParameters() {
     const maxSNR = Number(
         document.getElementById("snr").value
     );
@@ -123,15 +155,18 @@ function runNoiseExperiment() {
         document.getElementById("trials").value
     );
 
+    return { maxSNR, trials };
+}
+
+// Return the validation message for invalid settings, or null.
+function validateNoiseExperimentParameters(maxSNR, trials) {
     if (
         !Number.isInteger(maxSNR) ||
         maxSNR < 0 ||
         maxSNR > 30 ||
         maxSNR % 5 !== 0
     ) {
-        status.textContent =
-            "Maximum SNR must be between 0 and 30 dB in steps of 5.";
-        return;
+        return "Maximum SNR must be between 0 and 30 dB in steps of 5.";
     }
 
     if (
@@ -139,34 +174,28 @@ function runNoiseExperiment() {
         trials < 10 ||
         trials > 1000
     ) {
-        status.textContent =
-            "Trials must be between 10 and 1000.";
-        return;
+        return "Trials must be between 10 and 1000.";
     }
 
-    const keys = [
-        "1", "2", "3",
-        "4", "5", "6",
-        "7", "8", "9",
-        "*", "0", "#"
-    ];
+    return null;
+}
 
+// -----------------------------------------
+// TRIAL RUNNER
+// -----------------------------------------
+
+// Sweep from -5 dB to maxSNR in 5 dB steps with `trials` trials per
+// step. Per trial: one draw selects the key, then addAWGN draws two
+// values per sample, all from `random`. onRow(row) is called after each
+// SNR step. No DOM or chart access.
+function runNoiseTrials({ maxSNR, trials, random = Math.random, onRow = null }) {
     const snrValues = [];
     const accuracyValues = [];
+    const rows = [];
 
     let totalCorrect = 0;
     let totalIncorrect = 0;
     let totalMissed = 0;
-
-    status.textContent = "Running noise experiment...";
-
-    const correctElement = document.getElementById("correct");
-    const incorrectElement = document.getElementById("incorrect");
-    const accuracyElement = document.getElementById("accuracy");
-
-    correctElement.textContent = "--";
-    incorrectElement.textContent = "--";
-    accuracyElement.textContent = "--%";
 
     // Sweep from -5 dB to the selected maximum in 5 dB steps.
     for (let snrDB = -5; snrDB <= maxSNR; snrDB += 5) {
@@ -176,8 +205,8 @@ function runNoiseExperiment() {
 
         for (let trial = 0; trial < trials; trial++) {
             // Select a random DTMF key.
-            const key = keys[
-                Math.floor(Math.random() * keys.length)
+            const key = NOISE_TEST_KEYS[
+                Math.floor(random() * NOISE_TEST_KEYS.length)
             ];
 
             // Generate a 100 ms clean DTMF tone.
@@ -190,7 +219,8 @@ function runNoiseExperiment() {
             // Add Gaussian noise at the selected SNR.
             const noisySignal = addAWGN(
                 cleanSignal,
-                snrDB
+                snrDB,
+                random
             );
 
             // Decode using the existing Goertzel decoder.
@@ -216,13 +246,12 @@ function runNoiseExperiment() {
         totalIncorrect += incorrect;
         totalMissed += missed;
 
-        console.log(
-            `SNR: ${snrDB} dB | ` +
-            `Correct: ${correct} | ` +
-            `Incorrect: ${incorrect} | ` +
-            `Missed: ${missed} | ` +
-            `Accuracy: ${accuracy.toFixed(2)}%`
-        );
+        const row = { snrDB, correct, incorrect, missed, accuracy };
+        rows.push(row);
+
+        if (onRow) {
+            onRow(row);
+        }
     }
 
     const totalTrials = trials * snrValues.length;
@@ -230,32 +259,105 @@ function runNoiseExperiment() {
     const overallAccuracy =
         (totalCorrect / totalTrials) * 100;
 
-    correctElement.textContent = totalCorrect;
+    return {
+        snrValues,
+        accuracyValues,
+        rows,
+        totalCorrect,
+        totalIncorrect,
+        totalMissed,
+        totalTrials,
+        overallAccuracy
+    };
+}
 
-    incorrectElement.textContent =
-        totalIncorrect;
+// -----------------------------------------
+// RENDERING (continued)
+// -----------------------------------------
 
-    accuracyElement.textContent =
-        overallAccuracy.toFixed(2) + "%";
+// Console line for one SNR step.
+function formatNoiseRow(row) {
+    return (
+        `SNR: ${row.snrDB} dB | ` +
+        `Correct: ${row.correct} | ` +
+        `Incorrect: ${row.incorrect} | ` +
+        `Missed: ${row.missed} | ` +
+        `Accuracy: ${row.accuracy.toFixed(2)}%`
+    );
+}
+
+// Status line after a completed experiment.
+function formatNoiseSummary(summary) {
+    return (
+        `Experiment completed. ${summary.totalTrials} total trials. ` +
+        `Correct: ${summary.totalCorrect}, ` +
+        `Incorrect: ${summary.totalIncorrect}, ` +
+        `Missed: ${summary.totalMissed}. ` +
+        `Overall accuracy: ${summary.overallAccuracy.toFixed(2)}%.`
+    );
+}
+
+// Clear the result fields before a run.
+function resetNoiseResults() {
+    document.getElementById("correct").textContent = "--";
+    document.getElementById("incorrect").textContent = "--";
+    document.getElementById("accuracy").textContent = "--%";
+}
+
+// Show totals, chart, status line and the console table.
+function renderNoiseResults(summary, status) {
+    document.getElementById("correct").textContent =
+        summary.totalCorrect;
+
+    document.getElementById("incorrect").textContent =
+        summary.totalIncorrect;
+
+    document.getElementById("accuracy").textContent =
+        summary.overallAccuracy.toFixed(2) + "%";
 
     initializeNoiseChart(
-        snrValues,
-        accuracyValues
+        summary.snrValues,
+        summary.accuracyValues
     );
 
-    status.textContent =
-        `Experiment completed. ${totalTrials} total trials. ` +
-        `Correct: ${totalCorrect}, ` +
-        `Incorrect: ${totalIncorrect}, ` +
-        `Missed: ${totalMissed}. ` +
-        `Overall accuracy: ${overallAccuracy.toFixed(2)}%.`;
+    status.textContent = formatNoiseSummary(summary);
 
     console.table(
-        snrValues.map((snr, index) => ({
+        summary.snrValues.map((snr, index) => ({
             SNR_dB: snr,
-            Accuracy_percent: accuracyValues[index]
+            Accuracy_percent: summary.accuracyValues[index]
         }))
     );
+}
+
+// -----------------------------------------
+// CONTROLLER
+// -----------------------------------------
+
+// Run the noise experiment.
+function runNoiseExperiment() {
+    const status = document.getElementById("noiseStatus");
+
+    const { maxSNR, trials } = readNoiseExperimentParameters();
+
+    const error = validateNoiseExperimentParameters(maxSNR, trials);
+
+    if (error) {
+        status.textContent = error;
+        return;
+    }
+
+    status.textContent = "Running noise experiment...";
+
+    resetNoiseResults();
+
+    const summary = runNoiseTrials({
+        maxSNR,
+        trials,
+        onRow: row => console.log(formatNoiseRow(row))
+    });
+
+    renderNoiseResults(summary, status);
 }
 
 // Connect the button to the experiment.

@@ -3,7 +3,7 @@
 The application in `index.html`, `css/` and `js/` is a static site with no build step. P0–P2 run the **unmodified** application scripts inside a Node.js `vm` sandbox and need Node.js only. P4 runs the unmodified site in real Chromium through Playwright. Its test-only dependencies are isolated in `tests/browser/` (see [browser/README.md](browser/README.md)). CI uses Node 26.
 
 ```
-node tests/run-all.js                 # everything: P0 + P1 + P2 + baseline verification + P4 browser
+node tests/run-all.js                 # everything: P0 + P1 + P2 + baseline verification + baseline equivalence + P4 browser
 node tests/run-all.js --exclude P4    # without the browser suite (no npm install needed)
 ```
 
@@ -17,6 +17,7 @@ P4 needs a one-time `cd tests/browser && npm ci && npx playwright install chromi
 | P1 | `tests/unit/` | Unit tests for individual DSP functions (Goertzel, tables, generators, frame validator, RMS, WAV, resampler, noise). See [unit/README.md](unit/README.md). |
 | P2 | `tests/integration/` | Full-pipeline tests (generate → WAV → resample → decode), the experiment registry (`lib/`), the baseline generator and the committed baseline in `baselines/<codeHash12>/`. See [integration/README.md](integration/README.md). |
 | P3 | `tests/run-all.js`, `tests/regression/`, `.github/workflows/regression.yml` | Unified runner, result classification, test inventory, baseline integrity checks and CI. |
+| P5 | `js/*.js`, `tests/regression/baseline-equivalence.js` | Behaviour-preserving refactoring of the application (see [Application structure](#application-structure-after-p5)) and the permanent equivalence check of every new baseline against the original one. |
 | P4 | `tests/browser/` | Playwright + Chromium tests of the real page: navigation, encoder and WAV download, file and (fake-device) microphone decoding, charts, noise UI and Web Audio behaviour. See [browser/README.md](browser/README.md). |
 
 P3 files:
@@ -28,8 +29,62 @@ P3 files:
 | `regression/runner.js` | Runs each test file in its own `node --test` process, classifies results, and compares them with the inventory |
 | `regression/inventory.json` | Every registered test file and test name, with its expected class: `PASS` or `EXPECTED_FAILURE` |
 | `regression/baseline-check.js` | Read-only checks of the committed P2 baseline, plus a reproduction run |
+| `regression/baseline-equivalence.js` | Read-only comparison of the current code's baseline with the immutable original baseline; the list of excluded fields is defined here (`IGNORED`) |
+| `regression/reference-baseline.json` | Pins the original baseline: its directory, code hash, source commit and the SHA-256 of all 28 files |
 | `regression/browser-suite.js` | Runs Playwright for P4, classifies its JSON report, and checks that no process from the run outlives it |
 | `regression/fixtures/*.fixture.js` | Files with known outcomes, used by the runner's self-check (they are not `*.test.js`, so no suite picks them up) |
+
+## Application structure (after P5)
+
+P5 refactored the application for testability without changing its behaviour. It is still six classic scripts that share globals, loaded by `index.html` in this order: `dsp.js`, `encoder.js`, `decoder.js`, `analysis.js`, `noise.js`, `app.js`. No file, build step or dependency was added. Every earlier global name, signature and return shape is unchanged. The new functions are additional globals, reachable in the sandbox with `app.get(name)`; the harness's fixed `app.api` list is unchanged.
+
+| File | Responsibility | Browser APIs used |
+|---|---|---|
+| `dsp.js` | DTMF tables, tone synthesis, Goertzel. `detectDTMFFrequencies` and `decodeDTMFFrame` are an alternative detection path that the app does not use (documented, kept). | none |
+| `encoder.js` | Sections: shared audio state (`audioContext`, `generatedSequence`), Web Audio playback, sequence generation, WAV encoding, WAV download | `AudioContext`, `Blob`, `URL`, `document` (download link only) |
+| `decoder.js` | Frame measurements, frame validation, frame extraction, the digit-state tracker, the decoding pipeline, resampling, mono mixing, browser audio input | `AudioContext` and `File`/`Blob` (only in `readFileBytes`, `decodeAudioBuffer` and `decodeAudioFile` through `getAudioContext`) |
+| `analysis.js` | Frame selection, chart-data calculations, chart rendering, DOM output | `document`, `Chart` |
+| `noise.js` | Noise generation, parameter reading and validation, the trial runner, rendering, the controller; the button listener is registered here | `document`, `Chart`, `console` |
+| `app.js` | Named handlers for every control (`activateTab`, `handleKeypadClick`, `handlePlaySequence`, `handleDownloadWav`, `handleDecodeFile`, `handleStartMic`, `processMicRecording`, `handleStopMic`), `displayDecodedResult`, and one wiring section in the original registration order | `document`, `navigator.mediaDevices`, `MediaRecorder`, `Blob` |
+
+Decoder data flow:
+
+```
+File/Blob --readFileBytes--> ArrayBuffer --decodeAudioBuffer(ctx)--> AudioBuffer
+  --mixToMono--> Float32Array @ buffer rate --resampleAudio--> Float32Array @ 8 kHz
+  --decodeAudioSamples--> { sequence, digits, frames }      (+ samples, added by decodeAudioFile)
+       for each start in getFrameStarts(n, frameSize, hopSize):
+           frame  = extractFrame(samples, start, frameSize)
+           result = validateDTMFFrame(frame)                 RMS gate, Goertzel, dominance, key
+           frames.push({ time: start / 8000, result })
+           nextDigitState(state, result ? result.key : null) two-frame confirmation, silence re-arm
+  --> displayDecodedResult (app.js) --> updateAnalysis (analysis.js)
+```
+
+New helper interfaces (all pure unless noted):
+
+| Function | Interface |
+|---|---|
+| `getFrameStarts(sampleCount, frameSize, hopSize)` | `[0, hop, 2·hop, …]` while `start + frameSize <= sampleCount` |
+| `extractFrame(samples, start, frameSize)` | `samples.slice(start, start + frameSize)` |
+| `createDigitState()` | `{ previousKey: null, candidateKey: null, candidateCount: 0, silenceCount: 0 }` |
+| `nextDigitState(state, key)` | `{ state, emitted }`. `key` is `null` for a rejected frame; `emitted` is the accepted digit or `null`. The input state is not modified. |
+| `trackDigits(frameKeys)` | the digits that `decodeAudioSamples` would emit for those per-frame keys |
+| `mixToMono(audioBuffer)` | channel average as a `Float32Array` (any object with `numberOfChannels`, `length`, `getChannelData`) |
+| `readFileBytes(file)`, `decodeAudioBuffer(ctx, bytes)` | browser: `file.arrayBuffer()`, `ctx.decodeAudioData(bytes)` |
+| `encodeWavBuffer(samples, sampleRate = 8000)` | the WAV bytes as an `ArrayBuffer`; `createWavBlob` wraps them in a `Blob` |
+| `triggerDownload(blob, filename)` | browser: object URL and `<a download>` click; the URL is revoked after 1 s |
+| `generateGaussianNoise(random = Math.random)`, `addAWGN(signal, snrDB, random = Math.random)` | new **optional** trailing random source; 2 draws per value, as before |
+| `readNoiseExperimentParameters()` | DOM: `{ maxSNR, trials }` as numbers |
+| `validateNoiseExperimentParameters(maxSNR, trials)` | the original message, or `null` |
+| `runNoiseTrials({ maxSNR, trials, random = Math.random, onRow })` | no DOM: `{ snrValues, accuracyValues, rows, totalCorrect, totalIncorrect, totalMissed, totalTrials, overallAccuracy }`. Per trial: 1 draw for the key, then 2 per sample; `onRow` is called after each SNR step. |
+| `formatNoiseRow(row)`, `formatNoiseSummary(summary)` | the console line and the status text |
+| `selectAnalysisFrame(frames)`, `extractFrameSamples(samples, time)` | the first accepted frame and its samples |
+| `buildWaveformData(frameSamples)`, `buildFrequencyData(detected)` | chart data: `{ labels, values }` and `{ labels, powers, colors }` |
+| `formatAnalysisSummary(detected)` | the analysis HTML, character for character as before |
+| `readEncoderSettings()`, `validateEncoderSettings(settings)` | `app.js`; the Play range check. The WAV download still skips it (known inconsistency, ENC-08). |
+
+Deliberately preserved for later phases: the double RMS computation in `validateDTMFFrame`, the double decode of microphone recordings, the download path that skips validation, the missing Chart.js guard in `noise.js` (NZ-06), overlapping playback (ENC-05), and the separate `calculateRMS` and `calculateSignalRMS`.
 
 ## Running suites individually
 
@@ -40,7 +95,8 @@ node --test "tests/harness/test/*.test.js"     # P0 (or: cd tests/harness && npm
 node --test tests/unit/                        # P1
 node --test tests/integration/                 # P2
 node tests/integration/generate-baseline.js --out "$(mktemp -d)" \
-     --verify tests/integration/baselines/3d7b6dddf1ae   # P2 baseline reproduction only
+     --verify tests/integration/baselines/5caf30fe67dc   # P2 baseline reproduction only
+node tests/regression/baseline-equivalence.js            # equivalence with the original baseline only
 cd tests/browser && npx playwright test                 # P4 (after npm ci + playwright install chromium)
 ```
 
@@ -48,12 +104,12 @@ Plain `node --test` prints `todo` for an expected failure, and it does **not** f
 
 ```
 node tests/run-all.js --suite P1
-node tests/run-all.js --suite P2 --suite P2-baseline
+node tests/run-all.js --suite P2 --suite P2-baseline --suite P2-equivalence
 node tests/run-all.js --json report.json      # also write a machine-readable report
 node tests/run-all.js --concurrency 1         # files one at a time (default min(4, CPUs))
 ```
 
-Suite IDs: `P3-selfcheck`, `P0`, `P1`, `P2`, `P2-baseline`, `P4`. `--suite ID` selects suites and `--exclude ID` removes one. Suites that do not run are listed as `NOT RUN` in the summary, and the run is labelled `partial run`.
+Suite IDs: `P3-selfcheck`, `P0`, `P1`, `P2`, `P2-baseline`, `P2-equivalence`, `P4`. `--suite ID` selects suites and `--exclude ID` removes one. Suites that do not run are listed as `NOT RUN` in the summary, and the run is labelled `partial run`.
 
 ## How results are classified
 
@@ -92,7 +148,12 @@ The `P3-selfcheck` suite runs first. It checks that the classifier labels the fi
 
 ## Baseline verification
 
-The committed baseline is `tests/integration/baselines/<first 12 hex digits of the app code hash>/`. Today that is `3d7b6dddf1ae/`: 26 experiment files, `requirements.json` and `index.json`.
+Each baseline is `tests/integration/baselines/<first 12 hex digits of the app code hash>/`: 26 experiment files, `requirements.json` and `index.json`. Two are committed:
+
+| Directory | Code | Role |
+|---|---|---|
+| `3d7b6dddf1ae/` | the application before P5 (commit `e431f50`) | **Original reference. Immutable.** Pinned by SHA-256 in `regression/reference-baseline.json`. |
+| `5caf30fe67dc/` | the application after the P5 refactoring | Baseline of the current code, checked by `P2-baseline` and the IT-BL tests. Equivalent to the reference (see below). |
 
 The `P2-baseline` suite (`regression/baseline-check.js`) checks:
 
@@ -114,6 +175,40 @@ In addition, `run-all.js` snapshots `index.html`, `css/`, `js/`, `tests/harness/
 
 **Nothing in the runner or CI writes to the baseline.** Calling `generate-baseline.js` without `--out` writes into `baselines/<codeHash12>/`, which is why the runner always passes a temporary `--out`.
 
+## Baseline versioning and equivalence
+
+The code hash covers `js/dsp.js`, `encoder.js`, `decoder.js` and `noise.js` byte for byte, so even a comment change needs a new baseline directory. A new directory on its own proves only that the new code reproduces **itself**. The `P2-equivalence` suite (`regression/baseline-equivalence.js`) therefore compares the baseline of the current code with the original reference, `3d7b6dddf1ae/`, and fails the run unless they are equivalent. It checks:
+
+1. **Reference integrity:** all 28 reference files match the SHA-256 values pinned in `regression/reference-baseline.json`, and no file was added or removed.
+2. A baseline exists for the current code hash. If the code hash equals the reference hash, the reference is compared with itself.
+3. **Identical experiment sets:** the same 28 file names in both directories, equal to the experiment registry.
+4. **Identical parameters** (`manifest.params`), **seeds** (`manifest.seed`), **measurements and result structures** (`metrics`), and **metadata** (schema version, experiment id, environment, the list of code file paths) of all 26 experiments.
+5. `requirements.json` and `index.json` are equivalent: thresholds, sources, evidence, measured values, statuses, file lists, stubs, seed scheme, environment and the experiment list.
+6. Every exclusion rule matches fields that exist, so a rule cannot hide a stale or misspelt path.
+7. A comparator self-test: in-memory mutations of the reference data must be classified correctly. These are a one-ulp change of a measured value, a changed parameter, a changed seed, an extra field, a changed environment, a changed code file path, a timing rule used outside its scope, and a changed deterministic requirement status, which must all be reported; changed timestamps and code hashes, timing fields of the timing experiment and REQ-SP-realtime timing values, which must not.
+8. Neither baseline changed during the check.
+
+Comparison is exact. Numbers are compared with `Object.is`, so one ulp, or `-0` against `0`, is a difference. Keys and JSON types must match everywhere, including in excluded fields. A failure lists the file, the JSON path and both values.
+
+### Fields excluded from equivalence
+
+Only these values may differ. Each is listed in `IGNORED` in `regression/baseline-equivalence.js`, with its scope and reason. In the paths, `*` is one key or array element.
+
+| Category | Field | Files |
+|---|---|---|
+| Code identity | `manifest.code.codeHash` | all 28 |
+| Code identity | `manifest.code.files.*.sha256`, `manifest.code.files.*.bytes` (paths are compared) | all 28 |
+| Code identity | `applicationFiles.*.sha256`, `applicationFiles.*.bytes`, `sandboxScripts.*.sha256`, `sandboxScripts.*.bytes` (paths are compared) | `index.json` |
+| Timestamp | `manifest.createdAt` | all 28 |
+| Timing | `experiments.*.wallSeconds` | `index.json` |
+| Timing | `metrics.measured.decode.{medianMs, p95Ms, realTimeFactor}`, `metrics.measured.decodeAudioFile.{medianMs, realTimeFactor}`, `metrics.measured.resample48kTo8k.{medianMs, realTimeFactor}`, `metrics.measured.validateFrame.microsecondsPerFrame` | only experiments marked `deterministic: false` in both the registry and the file (today `performance.processing-time.json`) |
+| Timing | `requirements.[id=REQ-SP-realtime].measured.{decode, decodeAudioFile}` and `.status` (the status is computed only from those two real-time factors) | `requirements.json` |
+| Timing | `requirementSummary.[id=REQ-SP-realtime].status` | `index.json` |
+
+Not excluded: `manifest.environment` (Node version, platform, architecture, CPU model and count), the deterministic parts of `performance.processing-time` (`audioSec`, `decodedCorrectly`, params and seed), and every other requirement status.
+
+The summary prints how many excluded fields exist and how many actually differ, per category. For `5caf30fe67dc/` against the reference: code identity 276 fields (272 differ; the 4 that do not are `index.html` and `css/style.css`, which P5 did not change), timing 38 fields (29 differ), timestamps 28 fields (28 differ). No other value differs.
+
 ## Regenerating a baseline (deliberate only)
 
 Regenerate only when the application has changed on purpose, or when the P2 experiments themselves change. Do it locally and never in CI:
@@ -126,6 +221,8 @@ node tests/run-all.js
 ```
 
 Review the new JSON (`git diff --no-index` against the old directory) and explain every changed value in the commit. Commit the new directory as its own change. Remove the old directory only if it no longer corresponds to any supported code version. P2 CHAR tests that pin measured values must then be reviewed as well. A changed behaviour is a finding, not something to update silently.
+
+`P2-equivalence` must still pass against the original reference. A refactoring that keeps behaviour passes it. A deliberate behaviour change, such as a later defect fix, makes it fail by design and names every changed value. Accepting such a change means choosing a new reference on purpose: pin the reviewed directory in `regression/reference-baseline.json` and explain why in the commit. Never edit or delete files in a pinned reference directory, and never add a field to `IGNORED` to make a run pass.
 
 ## Adding a test without breaking determinism
 
@@ -148,12 +245,14 @@ Review the new JSON (`git diff --no-index` against the old directory) and explai
 ## Reading the report
 
 ```
-Suite                  Files     Tests  Pass  Expected fail  Unexpected  Inventory/problems  Result
-P3 runner self-check       -  6 checks     6              -           0                   -    PASS
-P0 harness                 6        71    71              0           0                   0    PASS
-P1 unit                    9        86    77              9           0                   0    PASS
-P2 integration             7        50    39             11           0                   0    PASS
-P2 baseline integrity      -  8 checks     8              -           0                   -    PASS
+Suite                               Files      Tests  Pass  Expected fail  Unexpected  Inventory/problems  Result
+P3 runner self-check                    -   7 checks     7              -           0                   -    PASS
+P0 harness                              6         71    71              0           0                   0    PASS
+P1 unit                                 9         86    77              9           0                   0    PASS
+P2 integration                          7         50    39             11           0                   0    PASS
+P2 baseline integrity                   -   8 checks     8              -           0                   -    PASS
+P2 baseline equivalence (original)      -  12 checks    12              -           0                   -    PASS
+P4 browser (Chromium)                   7         49    47              2           0                   0    PASS
 
 Tests (P0-P2): 207 total | 187 passed | 20 expected failures (known defects, not passes) | 0 unexpected failures
 ```
@@ -170,7 +269,7 @@ Tests (P0-P2): 207 total | 187 passed | 20 expected failures (known defects, not
 
 - **`browser` (P4):**
   - runs `npm ci` in `tests/browser` and `npx playwright install --with-deps chromium`;
-  - then runs the **complete** pipeline, `node tests/run-all.js` (P0–P2, baseline and P4);
+  - then runs the **complete** pipeline, `node tests/run-all.js` (P0–P2, baseline, baseline equivalence and P4);
   - always uploads the Playwright HTML report (`playwright-report`), the screenshots, traces and JSON (`playwright-test-results`), and the regression JSON (`regression-report-full`);
   - verifies that the run modified no file that is not git-ignored.
 
@@ -185,12 +284,13 @@ Steps of the `regression` job:
 4. Always run `git diff --exit-code` and require a clean `git status`, proving that the run modified, created and regenerated nothing.
 5. Always upload the JSON report as the `regression-report` artifact.
 
-There is no `npm install` and no build step. The job fails on any unexpected failure, inventory issue, failed baseline check or modified file.
+There is no `npm install` and no build step. The job fails on any unexpected failure, inventory issue, failed baseline or equivalence check, or modified file.
 
 ## Known limitations
 
 - **No missing-file check in P2 `--verify`:** it compares `requirements.json` only when that file exists in the baseline being verified. P3 compensates with the exact file-set check (check 2); the P2 verifier is unchanged.
 - **Exact float equality across Node versions:** baseline equality is exact on floating-point results computed by V8. The baseline was produced with Node v26.13.1. A different V8 build could in principle change the last bits of `Math.*` results and make verification fail. CI pins the Node major version for this reason. If this happens, investigate before regenerating anything.
+- **Equivalence compares the environment exactly:** both baselines were generated with Node v26.13.1 on the same machine. A baseline regenerated with another Node version or CPU fails `P2-equivalence` on `manifest.environment`, even if every measurement is equal. Environment is deliberately not excluded. Regenerate on the reference environment, or review the change and accept it as a new reference.
 - **One timing-based SPEC test:** `IT-SP-03` asserts a real-time factor below 1. Measured values are about 0.0015–0.005, so the margin is more than 200×.
 - **P4 runs Chromium only, on Linux, through a fake capture device.** See the limitations in [browser/README.md](browser/README.md).
 - **P4's offline test strategy:** the page loads Chart.js from an unpinned CDN URL. P4 replaces that response with the pinned npm copy, so a future CDN version is not what the tests exercise.

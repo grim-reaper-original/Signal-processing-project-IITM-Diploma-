@@ -1,7 +1,26 @@
 
+/* =========================================
+   SIGNAL ANALYSIS VIEW
+   Waveform and Goertzel-power charts for the
+   first accepted frame of a decoded result
+
+   Layers:
+     frame selection   selectAnalysisFrame, extractFrameSamples
+     calculations      buildWaveformData, buildFrequencyData
+                       (no DOM, no Chart.js)
+     chart rendering   initializeAnalysisCharts,
+                       renderWaveformChart, renderFrequencyChart
+     DOM output        formatAnalysisSummary, updateAnalysis
+   ========================================= */
+
 let waveformChart = null;
 let frequencyChart = null;
 
+// -----------------------------------------
+// CHART RENDERING
+// -----------------------------------------
+
+// Create both charts once; false when Chart.js or a canvas is missing.
 function initializeAnalysisCharts() {
     if (typeof Chart === "undefined") {
         document.getElementById("frequencyResult").textContent =
@@ -97,67 +116,69 @@ function initializeAnalysisCharts() {
     return true;
 }
 
-function updateAnalysis(result) {
-    const output =
-        document.getElementById("frequencyResult");
+// Replace the waveform chart's data and redraw.
+function renderWaveformChart(waveform) {
+    waveformChart.data.labels = waveform.labels;
+    waveformChart.data.datasets[0].data = waveform.values;
+    waveformChart.update();
+}
 
-    if (!result || !result.frames) {
-        output.textContent = "No analysis data available.";
-        return;
-    }
+// Replace the frequency chart's data and redraw.
+function renderFrequencyChart(spectrum) {
+    frequencyChart.data.labels = spectrum.labels;
+    frequencyChart.data.datasets[0].data = spectrum.powers;
+    frequencyChart.data.datasets[0].backgroundColor = spectrum.colors;
+    frequencyChart.update();
+}
 
-    const validFrame = result.frames.find(
+// -----------------------------------------
+// FRAME SELECTION
+// -----------------------------------------
+
+// First frame with an accepted detection, or undefined.
+function selectAnalysisFrame(frames) {
+    return frames.find(
         frame => frame.result !== null
     );
+}
 
-    if (!validFrame) {
-        output.textContent =
-            "No valid DTMF frame found in this audio.";
-        return;
-    }
-
-    if (!initializeAnalysisCharts()) {
-        return;
-    }
-
-    const detected = validFrame.result;
-    const samples = result.samples;
-
-    if (!samples) {
-        output.textContent =
-            "Analysis samples are unavailable.";
-        return;
-    }
-
-    // Extract the actual samples corresponding to the detected frame.
+// The samples of the frame that starts at `time` seconds.
+function extractFrameSamples(samples, time) {
     const start = Math.round(
-        validFrame.time * DTMF.sampleRate
+        time * DTMF.sampleRate
     );
 
-    const frameSamples = samples.slice(
+    return samples.slice(
         start,
         start + DECODER.frameSize
     );
+}
 
-    // Plot the waveform.
-    const waveformLabels = [];
-    const waveformValues = [];
+// -----------------------------------------
+// CALCULATIONS
+// -----------------------------------------
+
+// Every second sample of the frame, labelled in milliseconds.
+function buildWaveformData(frameSamples) {
+    const labels = [];
+    const values = [];
 
     const displayStep = 2;
 
     for (let i = 0; i < frameSamples.length; i += displayStep) {
-        waveformLabels.push(
+        labels.push(
             (i / DTMF.sampleRate * 1000).toFixed(2)
         );
 
-        waveformValues.push(frameSamples[i]);
+        values.push(frameSamples[i]);
     }
 
-    waveformChart.data.labels = waveformLabels;
-    waveformChart.data.datasets[0].data = waveformValues;
-    waveformChart.update();
+    return { labels, values };
+}
 
-    // Plot Goertzel power at all eight DTMF frequencies.
+// Goertzel power at all eight DTMF frequencies; the detected low and
+// high frequencies are highlighted.
+function buildFrequencyData(detected) {
     const frequencies = [
         ...DTMF.lowFrequencies,
         ...DTMF.highFrequencies
@@ -179,16 +200,70 @@ function updateAnalysis(result) {
         return "#64748b";
     });
 
-    frequencyChart.data.labels = frequencies.map(String);
-    frequencyChart.data.datasets[0].data = powers;
-    frequencyChart.data.datasets[0].backgroundColor = colors;
-    frequencyChart.update();
+    return {
+        labels: frequencies.map(String),
+        powers,
+        colors
+    };
+}
 
-    // Display the detected frequencies and signal energy.
-    output.innerHTML = `
+// -----------------------------------------
+// DOM OUTPUT
+// -----------------------------------------
+
+// HTML summary of the detected frame.
+function formatAnalysisSummary(detected) {
+    return `
         <strong>Detected key:</strong> ${detected.key}<br>
         <strong>Low frequency:</strong> ${detected.lowFrequency} Hz<br>
         <strong>High frequency:</strong> ${detected.highFrequency} Hz<br>
         <strong>Frame RMS:</strong> ${detected.rms.toFixed(5)}
     `;
+}
+
+// Show the first accepted frame of a decoder result.
+function updateAnalysis(result) {
+    const output =
+        document.getElementById("frequencyResult");
+
+    if (!result || !result.frames) {
+        output.textContent = "No analysis data available.";
+        return;
+    }
+
+    const validFrame = selectAnalysisFrame(result.frames);
+
+    if (!validFrame) {
+        output.textContent =
+            "No valid DTMF frame found in this audio.";
+        return;
+    }
+
+    if (!initializeAnalysisCharts()) {
+        return;
+    }
+
+    const detected = validFrame.result;
+    const samples = result.samples;
+
+    if (!samples) {
+        output.textContent =
+            "Analysis samples are unavailable.";
+        return;
+    }
+
+    // Extract the actual samples corresponding to the detected frame.
+    const frameSamples = extractFrameSamples(
+        samples,
+        validFrame.time
+    );
+
+    // Plot the waveform.
+    renderWaveformChart(buildWaveformData(frameSamples));
+
+    // Plot Goertzel power at all eight DTMF frequencies.
+    renderFrequencyChart(buildFrequencyData(detected));
+
+    // Display the detected frequencies and signal energy.
+    output.innerHTML = formatAnalysisSummary(detected);
 }

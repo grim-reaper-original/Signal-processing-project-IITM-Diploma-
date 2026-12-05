@@ -2,6 +2,23 @@
 /* =========================================
    DTMF DECODER
    Frame processing and audio file decoding
+
+   Data flow (all stages are global functions,
+   so each can be called and tested on its own):
+
+   File/Blob
+     -> readFileBytes        bytes (ArrayBuffer)
+     -> decodeAudioBuffer    AudioBuffer (browser, via AudioContext)
+     -> mixToMono            Float32Array at the buffer's rate
+     -> resampleAudio        Float32Array at DTMF.sampleRate
+     -> decodeAudioSamples   { sequence, digits, frames }
+          getFrameStarts     frame positions (frameSize, hopSize)
+          extractFrame       one frame of samples
+          validateDTMFFrame  RMS gate, Goertzel powers, pair checks
+          nextDigitState     digit-state tracker (pure)
+
+   Presentation of the result is in app.js
+   (displayDecodedResult) and analysis.js.
    ========================================= */
 
 const DECODER = {
@@ -10,6 +27,10 @@ const DECODER = {
     minRMS: 0.015,
     dominanceRatio: 2.0
 };
+
+// -----------------------------------------
+// FRAME MEASUREMENTS
+// -----------------------------------------
 
 // Calculate RMS signal level
 function calculateRMS(samples) {
@@ -32,7 +53,13 @@ function getTopTwo(values) {
     };
 }
 
-// Validate one frame before accepting a detected digit
+// -----------------------------------------
+// FRAME VALIDATION
+// -----------------------------------------
+
+// Validate one frame before accepting a detected digit.
+// Returns null, or { key, powers, lowFrequency, highFrequency, rms }.
+// Note: the RMS is computed twice (gate and result); kept as is.
 function validateDTMFFrame(samples) {
     if (calculateRMS(samples) < DECODER.minRMS) {
         return null;
@@ -84,26 +111,124 @@ function validateDTMFFrame(samples) {
     };
 }
 
+// -----------------------------------------
+// FRAME EXTRACTION
+// -----------------------------------------
+
+// Start indices of every complete frame in a signal of sampleCount
+// samples: 0, hopSize, 2 * hopSize, ... while start + frameSize fits.
+function getFrameStarts(sampleCount, frameSize, hopSize) {
+    const starts = [];
+
+    for (
+        let start = 0;
+        start + frameSize <= sampleCount;
+        start += hopSize
+    ) {
+        starts.push(start);
+    }
+
+    return starts;
+}
+
+// Copy of the samples of one frame
+function extractFrame(samples, start, frameSize) {
+    return samples.slice(start, start + frameSize);
+}
+
+// -----------------------------------------
+// DIGIT-STATE TRACKING
+// -----------------------------------------
+
+// Initial state of the digit tracker
+function createDigitState() {
+    return {
+        previousKey: null,
+        candidateKey: null,
+        candidateCount: 0,
+        silenceCount: 0
+    };
+}
+
+// One step of the digit tracker. Pure: takes the current state and the
+// key detected in the next frame (null when the frame was rejected) and
+// returns { state, emitted }, where emitted is the newly accepted digit
+// or null.
+function nextDigitState(state, key) {
+    let previousKey = state.previousKey;
+    let candidateKey = state.candidateKey;
+    let candidateCount = state.candidateCount;
+    let silenceCount = state.silenceCount;
+    let emitted = null;
+
+    if (key) {
+        silenceCount = 0;
+
+        if (key === candidateKey) {
+            candidateCount++;
+        } else {
+            candidateKey = key;
+            candidateCount = 1;
+        }
+
+        // Require at least two consecutive matching frames
+        if (
+            candidateCount >= 2 &&
+            key !== previousKey
+        ) {
+            emitted = key;
+            previousKey = key;
+        }
+    } else {
+        candidateCount = 0;
+        candidateKey = null;
+        silenceCount++;
+
+        // Silence re-arms the decoder for the next digit
+        if (silenceCount >= 2) {
+            previousKey = null;
+        }
+    }
+
+    return {
+        state: { previousKey, candidateKey, candidateCount, silenceCount },
+        emitted
+    };
+}
+
+// Digits accepted from a list of per-frame keys (null = rejected frame)
+function trackDigits(frameKeys) {
+    const digits = [];
+    let state = createDigitState();
+
+    for (const key of frameKeys) {
+        const step = nextDigitState(state, key);
+        state = step.state;
+
+        if (step.emitted !== null) {
+            digits.push(step.emitted);
+        }
+    }
+
+    return digits;
+}
+
+// -----------------------------------------
+// SAMPLE DECODING PIPELINE
+// -----------------------------------------
+
 // Decode a complete Float32Array sampled at 8000 Hz
 function decodeAudioSamples(samples) {
     const frameSize = DECODER.frameSize;
     const hopSize = DECODER.hopSize;
 
     const decoded = [];
-
-    let previousKey = null;
-    let candidateKey = null;
-    let candidateCount = 0;
-    let silenceCount = 0;
-
     const analysisFrames = [];
 
-    for (
-        let start = 0;
-        start + frameSize <= samples.length;
-        start += hopSize
-    ) {
-        const frame = samples.slice(start, start + frameSize);
+    let state = createDigitState();
+
+    for (const start of getFrameStarts(samples.length, frameSize, hopSize)) {
+        const frame = extractFrame(samples, start, frameSize);
 
         const result = validateDTMFFrame(frame);
 
@@ -112,33 +237,11 @@ function decodeAudioSamples(samples) {
             result
         });
 
-        if (result) {
-            silenceCount = 0;
+        const step = nextDigitState(state, result ? result.key : null);
+        state = step.state;
 
-            if (result.key === candidateKey) {
-                candidateCount++;
-            } else {
-                candidateKey = result.key;
-                candidateCount = 1;
-            }
-
-            // Require at least two consecutive matching frames
-            if (
-                candidateCount >= 2 &&
-                result.key !== previousKey
-            ) {
-                decoded.push(result.key);
-                previousKey = result.key;
-            }
-        } else {
-            candidateCount = 0;
-            candidateKey = null;
-            silenceCount++;
-
-            // Silence re-arms the decoder for the next digit
-            if (silenceCount >= 2) {
-                previousKey = null;
-            }
+        if (step.emitted !== null) {
+            decoded.push(step.emitted);
         }
     }
 
@@ -148,6 +251,10 @@ function decodeAudioSamples(samples) {
         frames: analysisFrames
     };
 }
+
+// -----------------------------------------
+// RESAMPLING AND CHANNEL MIXING
+// -----------------------------------------
 
 // Resample audio to the project's 8000 Hz sampling rate
 function resampleAudio(input, originalRate, targetRate = DTMF.sampleRate) {
@@ -173,15 +280,9 @@ function resampleAudio(input, originalRate, targetRate = DTMF.sampleRate) {
     return output;
 }
 
-// Decode an uploaded audio file
-async function decodeAudioFile(file) {
-    const ctx = getAudioContext();
-
-    const arrayBuffer = await file.arrayBuffer();
-
-    const audioBuffer = await ctx.decodeAudioData(arrayBuffer);
-
-    // Convert to mono
+// Average all channels of an AudioBuffer (or any object with
+// numberOfChannels, length and getChannelData) into one Float32Array
+function mixToMono(audioBuffer) {
     const channels = audioBuffer.numberOfChannels;
     const length = audioBuffer.length;
 
@@ -195,6 +296,35 @@ async function decodeAudioFile(file) {
         }
     }
 
+    return mono;
+}
+
+// -----------------------------------------
+// BROWSER AUDIO INPUT
+// -----------------------------------------
+
+// Read the bytes of a File or Blob (returns a Promise of an ArrayBuffer)
+function readFileBytes(file) {
+    return file.arrayBuffer();
+}
+
+// Decode compressed or PCM audio bytes with an AudioContext
+// (returns a Promise of an AudioBuffer at the context's rate)
+function decodeAudioBuffer(ctx, arrayBuffer) {
+    return ctx.decodeAudioData(arrayBuffer);
+}
+
+// Decode an uploaded audio file
+async function decodeAudioFile(file) {
+    const ctx = getAudioContext();
+
+    const arrayBuffer = await readFileBytes(file);
+
+    const audioBuffer = await decodeAudioBuffer(ctx, arrayBuffer);
+
+    // Convert to mono
+    const mono = mixToMono(audioBuffer);
+
     const samples = resampleAudio(
         mono,
         audioBuffer.sampleRate,
@@ -203,8 +333,8 @@ async function decodeAudioFile(file) {
 
     const result = decodeAudioSamples(samples);
 
-        // Preserve the actual audio samples for signal visualization.
-        result.samples = samples;
+    // Preserve the actual audio samples for signal visualization.
+    result.samples = samples;
 
-        return result;
+    return result;
 }

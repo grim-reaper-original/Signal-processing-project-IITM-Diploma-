@@ -1,0 +1,164 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:23.944Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "noise.app-experiment",
+    "params": {
+      "chart": "no-op stand-in for Chart.js (noise.js chart only)",
+      "maxSnrDb": 30,
+      "note": "key chosen by Math.random as in noise.js, so keys are not balanced",
+      "seed": 1470892973,
+      "seedLabel": 0,
+      "trials": 50
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3886028945,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "appAccuracyElement": "100.00%",
+      "appOutput": [
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": -5
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 0
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 5
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 10
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 15
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 20
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 25
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 30
+        }
+      ],
+      "appStatus": "Experiment completed. 400 total trials. Correct: 400, Incorrect: 0, Missed: 0. Overall accuracy: 100.00%.",
+      "replicaMatchesApp": true,
+      "replicaOutput": [
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": -5
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 0
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 5
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 10
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 15
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 20
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 25
+        },
+        {
+          "correct": 50,
+          "incorrect": 0,
+          "missed": 0,
+          "snr": 30
+        }
+      ]
+    },
+    "scope": "noisy",
+    "section": "E"
+  }
+}

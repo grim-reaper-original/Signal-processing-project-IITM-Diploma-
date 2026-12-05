@@ -13,6 +13,10 @@
  *   P1            tests/unit/*.test.js
  *   P2            tests/integration/*.test.js
  *   P2-baseline   committed baseline integrity + reproduction (read-only)
+ *   P2-equivalence  the baseline of the current code is equivalent to the
+ *                 immutable original baseline (tests/regression/
+ *                 reference-baseline.json); only documented code-identity,
+ *                 timestamp and timing fields may differ (read-only)
  *   P4            tests/browser/specs/*.spec.js in Chromium via Playwright
  *                 (needs `npm ci` and `playwright install chromium` in tests/browser)
  * plus a final check that no application, test or baseline file changed.
@@ -39,6 +43,7 @@ const SUITES = [
     { id: 'P1', title: 'P1 unit', type: 'tests', dir: 'tests/unit' },
     { id: 'P2', title: 'P2 integration', type: 'tests', dir: 'tests/integration' },
     { id: 'P2-baseline', title: 'P2 baseline integrity', type: 'baseline' },
+    { id: 'P2-equivalence', title: 'P2 baseline equivalence (original)', type: 'equivalence' },
     { id: 'P4', title: 'P4 browser (Chromium)', type: 'browser', dir: 'tests/browser/specs' }
 ];
 const isTestSuite = suite => suite.type === 'tests' || suite.type === 'browser';
@@ -207,6 +212,14 @@ async function runBaselineSuite() {
         counts: { checks: r.checks.length, passed: r.checks.filter(c => c.ok).length } };
 }
 
+function runEquivalenceSuite() {
+    const { checkEquivalence } = require('./regression/baseline-equivalence');
+    const r = checkEquivalence();
+    return { suite: SUITES.find(s => s.id === 'P2-equivalence'), ok: r.checks.length > 0 && r.checks.every(c => c.ok), checks: r.checks,
+        referenceDir: r.referenceDir, candidateDir: r.candidateDir, ignoredSummary: r.ignoredSummary,
+        counts: { checks: r.checks.length, passed: r.checks.filter(c => c.ok).length } };
+}
+
 // ---------------------------------------------------------------- reporting
 function printTestSuiteDetail(s) {
     for (const run of s.runs) {
@@ -328,6 +341,7 @@ async function main() {
             if (suite.type === 'selfcheck') r = await runSelfCheck(args.concurrency);
             else if (suite.type === 'tests') r = await runTestSuite(suite, inventory, args.concurrency);
             else if (suite.type === 'browser') r = await runBrowserTestSuite(suite, inventory);
+            else if (suite.type === 'equivalence') r = runEquivalenceSuite();
             else r = await runBaselineSuite();
         } catch (error) {
             r = { suite, ok: false, checks: [{ name: 'suite runner', ok: false, detail: error.stack.split('\n').slice(0, 4).join(' | ') }], counts: { checks: 1, passed: 0 } };
@@ -337,7 +351,10 @@ async function main() {
             printTestSuiteDetail(r);
             if (suite.type === 'browser' && r.environment) out(`  Browser: ${r.environment.browserVersion}; AudioContext ${r.environment.sampleRate} Hz; leak check: ${r.timing.leakCheck}`);
             if (suite.type === 'browser' && !r.ok && r.playwrightOutput) out(`  Playwright output (tail):\n    ${r.playwrightOutput.trim().split('\n').slice(-40).join('\n    ')}`);
-        } else printChecks(r);
+        } else {
+            printChecks(r);
+            if (r.ignoredSummary) for (const [k, v] of Object.entries(r.ignoredSummary)) out(`  excluded by documented rule (${k}): ${v.fields} fields, ${v.differing} differ`);
+        }
         out(`  ${suite.title}: ${r.ok ? 'PASS' : 'FAIL'} (${r.wallSeconds.toFixed(1)} s)`);
         endGroup();
         results.push(r);
@@ -369,6 +386,8 @@ async function main() {
     const notRun = results.filter(r => r.notRun).map(r => r.suite.id);
     if (notRun.length) out(`Not run (excluded or not selected): ${notRun.join(', ')}`);
     out(`Baseline verification: ${baseline ? `${baseline.ok ? 'PASS' : 'FAIL'} (${baseline.counts.passed}/${baseline.counts.checks} checks, ${baseline.baselineDir || 'n/a'})` : 'not run'}`);
+    const equivalence = results.find(r => r.suite.id === 'P2-equivalence' && !r.notRun);
+    out(`Baseline equivalence: ${equivalence ? `${equivalence.ok ? 'PASS' : 'FAIL'} (${equivalence.counts.passed}/${equivalence.counts.checks} checks, ${equivalence.candidateDir || 'n/a'} vs ${equivalence.referenceDir || 'n/a'})` : 'not run'}`);
     out(`Protected files unchanged: ${integrity.ok ? `yes (${integrity.files} files)` : `NO: ${changes.join('; ')}`}`);
     if (!integrity.ok) annotate('Workspace integrity', `files changed during the run: ${changes.join('; ')}`);
     out(`Overall: ${overall ? 'PASS' : 'FAIL'}${partial ? ' (partial run: not all suites selected)' : ''}  [${((Date.now() - started) / 1000).toFixed(1)} s]`);

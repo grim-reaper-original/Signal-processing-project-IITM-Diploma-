@@ -1,0 +1,136 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "5caf30fe67dcc7665718ad624d84ac68ec9173832fe0828d4c91c697fcc56b0b",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 9056,
+          "path": "js/decoder.js",
+          "sha256": "626a96c9d1648a5164eb1ab62faaf1db835991e892e84df984025cf583b4c249"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T15:03:07.614Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.per-frequency-deviation",
+    "params": {
+      "deviations": "-40% .. 40% step 0.5%",
+      "fromPermille": -400,
+      "padMs": 100,
+      "stepPermille": 5,
+      "toPermille": 400,
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 2486454014,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "notTestable": {
+        "1633": "no supported key uses 1633 Hz (A-D are rejected)"
+      },
+      "perFrequency": {
+        "697": {
+          "contiguousAcceptFrom": -0.06,
+          "contiguousAcceptFromHz": 655.18,
+          "contiguousAcceptTo": 0.035,
+          "contiguousAcceptToHz": 721.39,
+          "farthestAccepted": -0.27,
+          "farthestAcceptedAbove": 0.05,
+          "key": "2",
+          "map": "00000000000000000000000000100000111010000000000111100111111011111100111111111111111111110010000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "770": {
+          "contiguousAcceptFrom": -0.02,
+          "contiguousAcceptFromHz": 754.6,
+          "contiguousAcceptTo": 0.035,
+          "contiguousAcceptToHz": 796.95,
+          "farthestAccepted": -0.035,
+          "farthestAcceptedAbove": 0.045,
+          "key": "5",
+          "map": "00000000000000000000000000000000000000000000000000000000000000000000000001001111111111110100000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "852": {
+          "contiguousAcceptFrom": -0.025,
+          "contiguousAcceptFromHz": 830.7,
+          "contiguousAcceptTo": 0.055,
+          "contiguousAcceptToHz": 898.86,
+          "farthestAccepted": -0.025,
+          "farthestAcceptedAbove": 0.055,
+          "key": "8",
+          "map": "00000000000000000000000000000000000000000000000000000000000000000000000000011111111111111111000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "941": {
+          "contiguousAcceptFrom": -0.025,
+          "contiguousAcceptFromHz": 917.48,
+          "contiguousAcceptTo": 0.085,
+          "contiguousAcceptToHz": 1020.99,
+          "farthestAccepted": -0.04,
+          "farthestAcceptedAbove": 0.32,
+          "key": "0",
+          "map": "00000000000000000000000000000000000000000000000000000000000000000000000010011111111111111111111111011110111100111001110010000011100100000000010010000000000000000"
+        },
+        "1209": {
+          "contiguousAcceptFrom": -0.085,
+          "contiguousAcceptFromHz": 1106.24,
+          "contiguousAcceptTo": 0.03,
+          "contiguousAcceptToHz": 1245.27,
+          "farthestAccepted": -0.39,
+          "farthestAcceptedAbove": 0.03,
+          "key": "4",
+          "map": "00100000000100001000000100100010001000001011101111111111111110011111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "1336": {
+          "contiguousAcceptFrom": -0.04,
+          "contiguousAcceptFromHz": 1282.56,
+          "contiguousAcceptTo": 0.025,
+          "contiguousAcceptToHz": 1369.4,
+          "farthestAccepted": -0.25,
+          "farthestAcceptedAbove": 0.025,
+          "key": "5",
+          "map": "00000000000000000000000000000010000000000000000000000000000000000000000011111111111111000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "1477": {
+          "contiguousAcceptFrom": -0.03,
+          "contiguousAcceptFromHz": 1432.69,
+          "contiguousAcceptTo": 0.035,
+          "contiguousAcceptToHz": 1528.69,
+          "farthestAccepted": -0.04,
+          "farthestAcceptedAbove": 0.035,
+          "key": "6",
+          "map": "00000000000000000000000000000000000000000000000000000000000000000000000010111111111111110000000000000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

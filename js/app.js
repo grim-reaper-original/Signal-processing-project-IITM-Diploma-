@@ -1,160 +1,156 @@
 
 /* =========================================
    MAIN APPLICATION CONTROLLER
+
+   Named handlers for every control, then one
+   wiring section that registers them in the
+   original order:
+     tabs, keypad keys, playSequence, downloadWav,
+     decodeFile, startMic, stopMic
+   (runNoiseTest is wired in noise.js.)
+
+   Shared state: generatedSequence (encoder.js),
+   micRecorder / micChunks (this file).
    ========================================= */
 
 // -----------------------------------------
 // TAB NAVIGATION
 // -----------------------------------------
 
-document.querySelectorAll(".tab").forEach(button => {
-    button.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach(tab =>
-            tab.classList.remove("active")
-        );
+function activateTab(button) {
+    document.querySelectorAll(".tab").forEach(tab =>
+        tab.classList.remove("active")
+    );
 
-        document.querySelectorAll(".panel").forEach(panel =>
-            panel.classList.remove("active")
-        );
+    document.querySelectorAll(".panel").forEach(panel =>
+        panel.classList.remove("active")
+    );
 
-        button.classList.add("active");
+    button.classList.add("active");
 
-        document.getElementById(
-            button.dataset.tab
-        ).classList.add("active");
-    });
-});
+    document.getElementById(
+        button.dataset.tab
+    ).classList.add("active");
+}
 
 // -----------------------------------------
-// ENCODER: KEYPAD
+// ENCODER
 // -----------------------------------------
 
 const sequenceInput = document.getElementById("sequence");
 
-document.querySelectorAll(".key").forEach(button => {
-    button.addEventListener("click", async () => {
-        const key = button.dataset.key;
+function setEncoderStatus(message) {
+    document.getElementById("encoderStatus").textContent =
+        message;
+}
 
-        sequenceInput.value += key;
+// Tone duration, pause and amplitude from the encoder form
+function readEncoderSettings() {
+    const duration = Number(
+        document.getElementById("duration").value
+    );
 
-        try {
-            const duration = 200;
-            const amplitude = Number(
-                document.getElementById("amplitude").value
-            );
+    const pause = Number(
+        document.getElementById("pause").value
+    );
 
-            const samples = generateDTMFTone(
-                key,
-                duration,
-                amplitude
-            );
+    const amplitude = Number(
+        document.getElementById("amplitude").value
+    );
 
-            await playSamples(samples);
+    return { duration, pause, amplitude };
+}
 
-            document.getElementById("encoderStatus").textContent =
-                `Generated DTMF tone for ${key}`;
-        } catch (error) {
-            document.getElementById("encoderStatus").textContent =
-                error.message;
-        }
-    });
-});
-
-// -----------------------------------------
-// ENCODER: PLAY COMPLETE SEQUENCE
-// -----------------------------------------
-
-document.getElementById("playSequence").addEventListener(
-    "click",
-    async () => {
-        try {
-            const sequence = sequenceInput.value.trim();
-
-            const duration = Number(
-                document.getElementById("duration").value
-            );
-
-            const pause = Number(
-                document.getElementById("pause").value
-            );
-
-            const amplitude = Number(
-                document.getElementById("amplitude").value
-            );
-
-            if (
-                !Number.isFinite(duration) ||
-                duration < 50 || duration > 1000 ||
-                !Number.isFinite(pause) ||
-                pause < 0 || pause > 1000 ||
-                !Number.isFinite(amplitude) ||
-                amplitude <= 0 || amplitude > 1
-            ) {
-                throw new Error("Invalid encoder settings.");
-            }
-
-            generatedSequence = generateSequence(
-                sequence,
-                duration,
-                pause,
-                amplitude
-            );
-
-            await playSamples(generatedSequence);
-
-            document.getElementById("encoderStatus").textContent =
-                `Playing sequence: ${sequence}`;
-        } catch (error) {
-            document.getElementById("encoderStatus").textContent =
-                error.message;
-        }
+// Range checks of the Play button (the WAV download does not use them)
+function validateEncoderSettings({ duration, pause, amplitude }) {
+    if (
+        !Number.isFinite(duration) ||
+        duration < 50 || duration > 1000 ||
+        !Number.isFinite(pause) ||
+        pause < 0 || pause > 1000 ||
+        !Number.isFinite(amplitude) ||
+        amplitude <= 0 || amplitude > 1
+    ) {
+        throw new Error("Invalid encoder settings.");
     }
-);
+}
 
-// -----------------------------------------
-// ENCODER: WAV DOWNLOAD
-// -----------------------------------------
+// Keypad: append the key and play a 200 ms tone
+async function handleKeypadClick(button) {
+    const key = button.dataset.key;
 
-document.getElementById("downloadWav").addEventListener(
-    "click",
-    () => {
-        try {
-            if (!sequenceInput.value.trim()) {
-                throw new Error("Enter a sequence first.");
-            }
+    sequenceInput.value += key;
 
-            const duration = Number(
-                document.getElementById("duration").value
-            );
+    try {
+        const duration = 200;
+        const amplitude = Number(
+            document.getElementById("amplitude").value
+        );
 
-            const pause = Number(
-                document.getElementById("pause").value
-            );
+        const samples = generateDTMFTone(
+            key,
+            duration,
+            amplitude
+        );
 
-            const amplitude = Number(
-                document.getElementById("amplitude").value
-            );
+        await playSamples(samples);
 
-            generatedSequence = generateSequence(
-                sequenceInput.value.trim(),
-                duration,
-                pause,
-                amplitude
-            );
-
-            downloadWav(
-                generatedSequence,
-                "dtmf-sequence.wav"
-            );
-
-            document.getElementById("encoderStatus").textContent =
-                "WAV file downloaded successfully.";
-        } catch (error) {
-            document.getElementById("encoderStatus").textContent =
-                error.message;
-        }
+        setEncoderStatus(`Generated DTMF tone for ${key}`);
+    } catch (error) {
+        setEncoderStatus(error.message);
     }
-);
+}
+
+// Play the complete sequence
+async function handlePlaySequence() {
+    try {
+        const sequence = sequenceInput.value.trim();
+
+        const settings = readEncoderSettings();
+
+        validateEncoderSettings(settings);
+
+        generatedSequence = generateSequence(
+            sequence,
+            settings.duration,
+            settings.pause,
+            settings.amplitude
+        );
+
+        await playSamples(generatedSequence);
+
+        setEncoderStatus(`Playing sequence: ${sequence}`);
+    } catch (error) {
+        setEncoderStatus(error.message);
+    }
+}
+
+// Download the sequence as a WAV file
+function handleDownloadWav() {
+    try {
+        if (!sequenceInput.value.trim()) {
+            throw new Error("Enter a sequence first.");
+        }
+
+        const settings = readEncoderSettings();
+
+        generatedSequence = generateSequence(
+            sequenceInput.value.trim(),
+            settings.duration,
+            settings.pause,
+            settings.amplitude
+        );
+
+        downloadWav(
+            generatedSequence,
+            "dtmf-sequence.wav"
+        );
+
+        setEncoderStatus("WAV file downloaded successfully.");
+    } catch (error) {
+        setEncoderStatus(error.message);
+    }
+}
 
 // -----------------------------------------
 // DECODER: DISPLAY RESULTS
@@ -176,32 +172,31 @@ function displayDecodedResult(result) {
 // DECODER: WAV / AUDIO FILE UPLOAD
 // -----------------------------------------
 
-document.getElementById("decodeFile").addEventListener(
-    "click",
-    async () => {
-        const file = document.getElementById("audioFile").files[0];
+function setDecoderStatus(message) {
+    document.getElementById("decoderStatus").textContent =
+        message;
+}
 
-        if (!file) {
-            document.getElementById("decoderStatus").textContent =
-                "Please select an audio file.";
-            return;
-        }
+async function handleDecodeFile() {
+    const file = document.getElementById("audioFile").files[0];
 
-        try {
-            document.getElementById("decoderStatus").textContent =
-                "Decoding audio...";
-
-            const result = await decodeAudioFile(file);
-
-            displayDecodedResult(result);
-        } catch (error) {
-            document.getElementById("decoderStatus").textContent =
-                "Decoding failed: " + error.message;
-
-            console.error(error);
-        }
+    if (!file) {
+        setDecoderStatus("Please select an audio file.");
+        return;
     }
-);
+
+    try {
+        setDecoderStatus("Decoding audio...");
+
+        const result = await decodeAudioFile(file);
+
+        displayDecodedResult(result);
+    } catch (error) {
+        setDecoderStatus("Decoding failed: " + error.message);
+
+        console.error(error);
+    }
+}
 
 // -----------------------------------------
 // DECODER: MICROPHONE RECORDING
@@ -210,107 +205,144 @@ document.getElementById("decodeFile").addEventListener(
 let micRecorder = null;
 let micChunks = [];
 
-document.getElementById("startMic").addEventListener(
-    "click",
-    async () => {
-        try {
-            if (!navigator.mediaDevices?.getUserMedia) {
-                throw new Error(
-                    "Microphone access is unavailable. Use localhost or HTTPS."
-                );
-            }
+function setMicStatus(message) {
+    document.getElementById("micStatus").textContent =
+        message;
+}
 
-            if (micRecorder && micRecorder.state === "recording") {
-                return;
-            }
-
-            const stream = await navigator.mediaDevices.getUserMedia({
-                audio: {
-                    echoCancellation: false,
-                    noiseSuppression: false,
-                    autoGainControl: false
-                }
-            });
-
-            micChunks = [];
-
-            micRecorder = new MediaRecorder(stream);
-
-            micRecorder.ondataavailable = event => {
-                if (event.data.size > 0) {
-                    micChunks.push(event.data);
-                }
-            };
-
-            micRecorder.onstop = async () => {
-                try {
-                    const blob = new Blob(micChunks, {
-                        type: micRecorder.mimeType || "audio/webm"
-                    });
-
-                    document.getElementById("micStatus").textContent =
-                        "Processing microphone recording...";
-
-                    const ctx = getAudioContext();
-
-                    const buffer = await ctx.decodeAudioData(
-    await blob.arrayBuffer()
-                    );
-
-                    const samples = buffer.getChannelData(0);
-
-                    console.log("Recording sample rate:", buffer.sampleRate);
-                    console.log("Recording duration:", buffer.duration);
-                    console.log("Recording RMS:", calculateRMS(samples));
-
-                    const result = await decodeAudioFile(blob);
-
-                    console.log("Decoded frames:", result.frames.length);
-
-                    console.log(
-                        "Detected frames:",
-                        result.frames.filter(f => f.result !== null).length
-                    );
-
-displayDecodedResult(result);   
-
-                    document.getElementById("micStatus").textContent =
-                        "Recording processed.";
-                } catch (error) {
-                    document.getElementById("micStatus").textContent =
-                        "Microphone decoding failed: " + error.message;
-                } finally {
-                    stream.getTracks().forEach(track => track.stop());
-                }
-            };
-
-            micRecorder.start();
-
-            document.getElementById("micStatus").textContent =
-                "Recording... Play DTMF tones near your microphone.";
-        } catch (error) {
-            document.getElementById("micStatus").textContent =
-                error.message;
-
-            console.error(error);
+// Ask for the microphone with browser processing disabled
+function requestMicrophoneStream() {
+    return navigator.mediaDevices.getUserMedia({
+        audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
         }
+    });
+}
+
+// Decode a finished recording, then release the stream's tracks.
+// The recording is decoded twice: once here for the diagnostic log,
+// once inside decodeAudioFile.
+async function processMicRecording(stream) {
+    try {
+        const blob = new Blob(micChunks, {
+            type: micRecorder.mimeType || "audio/webm"
+        });
+
+        setMicStatus("Processing microphone recording...");
+
+        const ctx = getAudioContext();
+
+        const buffer = await decodeAudioBuffer(
+            ctx,
+            await readFileBytes(blob)
+        );
+
+        const samples = buffer.getChannelData(0);
+
+        console.log("Recording sample rate:", buffer.sampleRate);
+        console.log("Recording duration:", buffer.duration);
+        console.log("Recording RMS:", calculateRMS(samples));
+
+        const result = await decodeAudioFile(blob);
+
+        console.log("Decoded frames:", result.frames.length);
+
+        console.log(
+            "Detected frames:",
+            result.frames.filter(f => f.result !== null).length
+        );
+
+        displayDecodedResult(result);
+
+        setMicStatus("Recording processed.");
+    } catch (error) {
+        setMicStatus("Microphone decoding failed: " + error.message);
+    } finally {
+        stream.getTracks().forEach(track => track.stop());
     }
+}
+
+async function handleStartMic() {
+    try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+            throw new Error(
+                "Microphone access is unavailable. Use localhost or HTTPS."
+            );
+        }
+
+        if (micRecorder && micRecorder.state === "recording") {
+            return;
+        }
+
+        const stream = await requestMicrophoneStream();
+
+        micChunks = [];
+
+        micRecorder = new MediaRecorder(stream);
+
+        micRecorder.ondataavailable = event => {
+            if (event.data.size > 0) {
+                micChunks.push(event.data);
+            }
+        };
+
+        micRecorder.onstop = () => processMicRecording(stream);
+
+        micRecorder.start();
+
+        setMicStatus("Recording... Play DTMF tones near your microphone.");
+    } catch (error) {
+        setMicStatus(error.message);
+
+        console.error(error);
+    }
+}
+
+function handleStopMic() {
+    if (micRecorder && micRecorder.state === "recording") {
+        micRecorder.stop();
+
+        setMicStatus("Recording stopped. Processing...");
+    }
+}
+
+// -----------------------------------------
+// WIRING (original registration order)
+// -----------------------------------------
+
+document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => activateTab(button));
+});
+
+document.querySelectorAll(".key").forEach(button => {
+    button.addEventListener("click", () => handleKeypadClick(button));
+});
+
+document.getElementById("playSequence").addEventListener(
+    "click",
+    () => handlePlaySequence()
 );
 
-// -----------------------------------------
-// DECODER: STOP MICROPHONE
-// -----------------------------------------
+document.getElementById("downloadWav").addEventListener(
+    "click",
+    () => handleDownloadWav()
+);
+
+document.getElementById("decodeFile").addEventListener(
+    "click",
+    () => handleDecodeFile()
+);
+
+document.getElementById("startMic").addEventListener(
+    "click",
+    () => handleStartMic()
+);
 
 document.getElementById("stopMic").addEventListener(
     "click",
-    () => {
-        if (micRecorder && micRecorder.state === "recording") {
-            micRecorder.stop();
-
-            document.getElementById("micStatus").textContent =
-                "Recording stopped. Processing...";
-        }
-    }
+    () => handleStopMic()
 );
 
 console.log("DTMF Signal Lab initialized successfully.");

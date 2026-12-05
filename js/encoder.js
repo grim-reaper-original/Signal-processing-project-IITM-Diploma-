@@ -2,11 +2,32 @@
 /* =========================================
    DTMF ENCODER
    Audio playback and WAV generation
+
+   Sections:
+     shared audio state   audioContext, generatedSequence
+     Web Audio playback   getAudioContext, playSamples
+     sequence generation  generateSequence (no browser API)
+     WAV encoding         encodeWavBuffer (no browser API),
+                          createWavBlob
+     WAV download         triggerDownload, downloadWav
+
+   getAudioContext and audioContext are also used by
+   decoder.js and app.js; generatedSequence is written
+   by app.js.
    ========================================= */
+
+// -----------------------------------------
+// SHARED AUDIO STATE
+// -----------------------------------------
 
 let audioContext = null;
 let generatedSequence = null;
 
+// -----------------------------------------
+// WEB AUDIO PLAYBACK
+// -----------------------------------------
+
+// The single AudioContext of the page, created on first use
 function getAudioContext() {
     if (!audioContext) {
         audioContext = new AudioContext();
@@ -38,6 +59,10 @@ async function playSamples(samples, sampleRate = DTMF.sampleRate) {
 
     return source;
 }
+
+// -----------------------------------------
+// SEQUENCE GENERATION
+// -----------------------------------------
 
 // Generate a complete sequence of DTMF tones
 function generateSequence(sequence, duration, pause, amplitude) {
@@ -84,8 +109,12 @@ function generateSequence(sequence, duration, pause, amplitude) {
     return output;
 }
 
-// Convert Float32 samples to a WAV file
-function createWavBlob(samples, sampleRate = DTMF.sampleRate) {
+// -----------------------------------------
+// WAV ENCODING
+// -----------------------------------------
+
+// Encode Float32 samples as a mono 16-bit PCM WAV file (ArrayBuffer)
+function encodeWavBuffer(samples, sampleRate = DTMF.sampleRate) {
     const buffer = new ArrayBuffer(44 + samples.length * 2);
     const view = new DataView(buffer);
 
@@ -121,13 +150,22 @@ function createWavBlob(samples, sampleRate = DTMF.sampleRate) {
         );
     }
 
+    return buffer;
+}
+
+// Convert Float32 samples to a WAV file
+function createWavBlob(samples, sampleRate = DTMF.sampleRate) {
+    const buffer = encodeWavBuffer(samples, sampleRate);
+
     return new Blob([buffer], { type: "audio/wav" });
 }
 
-// Download WAV file
-function downloadWav(samples, filename = "dtmf-output.wav") {
-    const blob = createWavBlob(samples);
+// -----------------------------------------
+// WAV DOWNLOAD
+// -----------------------------------------
 
+// Save a Blob through a temporary object URL and <a download> link
+function triggerDownload(blob, filename) {
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -139,4 +177,11 @@ function downloadWav(samples, filename = "dtmf-output.wav") {
     link.remove();
 
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Download WAV file
+function downloadWav(samples, filename = "dtmf-output.wav") {
+    const blob = createWavBlob(samples);
+
+    triggerDownload(blob, filename);
 }
