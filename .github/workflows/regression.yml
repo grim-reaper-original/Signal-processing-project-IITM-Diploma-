@@ -1,7 +1,16 @@
-# Regression tests for the DTMF Signal Lab (P3).
-# Runs P0 harness, P1 unit and P2 integration tests plus P2 baseline
-# verification through tests/run-all.js. No npm install: the tests use only
-# Node.js built-ins. Baselines are read and verified, never regenerated.
+# Regression tests for the DTMF Signal Lab.
+#
+# Job "regression" (P3): P0 harness, P1 unit, P2 integration tests and P2
+#   baseline verification through tests/run-all.js. Dependency-free: no npm
+#   install. It excludes the P4 browser suite explicitly (reported as NOT RUN),
+#   because P4 needs Playwright and Chromium.
+# Job "browser" (P4): installs the pinned Playwright + Chromium for
+#   tests/browser and runs the COMPLETE pipeline (P0-P2, baseline, P4), so one
+#   job proves that every phase passes together. Uploads the Playwright HTML
+#   report, failure screenshots/traces and the JSON regression report.
+#
+# Baselines are read and verified, never regenerated. Actions are pinned to
+# commit SHAs (tag in the trailing comment).
 name: Regression tests
 
 on:
@@ -24,10 +33,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up Node.js 26
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '26'
 
@@ -36,8 +45,8 @@ jobs:
           node --version
           git rev-parse HEAD
 
-      - name: Run unified regression suite
-        run: node tests/run-all.js --json "$RUNNER_TEMP/regression-report.json"
+      - name: Run unified regression suite (P4 runs in the browser job)
+        run: node tests/run-all.js --exclude P4 --json "$RUNNER_TEMP/regression-report.json"
 
       - name: Verify no tracked or untracked file was modified by the run
         if: always()
@@ -48,8 +57,70 @@ jobs:
 
       - name: Upload JSON report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: regression-report
+          path: ${{ runner.temp }}/regression-report.json
+          if-no-files-found: warn
+
+  browser:
+    name: P4 browser tests (Chromium) + full pipeline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '26'
+
+      - name: Install pinned browser-test dependencies (tests/browser only)
+        working-directory: tests/browser
+        run: npm ci --no-audit --no-fund
+
+      - name: Install Chromium and its system dependencies
+        working-directory: tests/browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Show toolchain
+        working-directory: tests/browser
+        run: |
+          node --version
+          npx playwright --version
+          git rev-parse HEAD
+
+      - name: Run complete pipeline (P0-P2, baseline, P4 browser)
+        run: node tests/run-all.js --json "$RUNNER_TEMP/regression-report.json"
+
+      - name: Verify no tracked or untracked (non-ignored) file was modified by the run
+        if: always()
+        run: |
+          git status --porcelain --untracked-files=all
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+      - name: Upload Playwright HTML report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-report
+          path: tests/browser/playwright-report/
+          if-no-files-found: warn
+
+      - name: Upload Playwright test results (screenshots, traces, JSON)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: playwright-test-results
+          path: tests/browser/test-results/
+          if-no-files-found: warn
+
+      - name: Upload JSON regression report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: regression-report-full
           path: ${{ runner.temp }}/regression-report.json
           if-no-files-found: warn

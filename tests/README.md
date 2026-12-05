@@ -1,10 +1,13 @@
 # DTMF Signal Lab: tests
 
-The application in `index.html`, `css/` and `js/` is a static site with no build step. Every test runs the **unmodified** application scripts inside a Node.js `vm` sandbox. The tests need Node.js only: no npm packages and no browser. CI uses Node 26.
+The application in `index.html`, `css/` and `js/` is a static site with no build step. P0–P2 run the **unmodified** application scripts inside a Node.js `vm` sandbox and need Node.js only. P4 runs the unmodified site in real Chromium through Playwright. Its test-only dependencies are isolated in `tests/browser/` (see [browser/README.md](browser/README.md)). CI uses Node 26.
 
 ```
-node tests/run-all.js            # everything: P0 + P1 + P2 + baseline verification
+node tests/run-all.js                 # everything: P0 + P1 + P2 + baseline verification + P4 browser
+node tests/run-all.js --exclude P4    # without the browser suite (no npm install needed)
 ```
+
+P4 needs a one-time `cd tests/browser && npm ci && npx playwright install chromium`. Without it, the P4 suite **fails** with that instruction; it is never skipped silently.
 
 ## Architecture
 
@@ -14,6 +17,7 @@ node tests/run-all.js            # everything: P0 + P1 + P2 + baseline verificat
 | P1 | `tests/unit/` | Unit tests for individual DSP functions (Goertzel, tables, generators, frame validator, RMS, WAV, resampler, noise). See [unit/README.md](unit/README.md). |
 | P2 | `tests/integration/` | Full-pipeline tests (generate → WAV → resample → decode), the experiment registry (`lib/`), the baseline generator and the committed baseline in `baselines/<codeHash12>/`. See [integration/README.md](integration/README.md). |
 | P3 | `tests/run-all.js`, `tests/regression/`, `.github/workflows/regression.yml` | Unified runner, result classification, test inventory, baseline integrity checks and CI. |
+| P4 | `tests/browser/` | Playwright + Chromium tests of the real page: navigation, encoder and WAV download, file and (fake-device) microphone decoding, charts, noise UI and Web Audio behaviour. See [browser/README.md](browser/README.md). |
 
 P3 files:
 
@@ -24,6 +28,7 @@ P3 files:
 | `regression/runner.js` | Runs each test file in its own `node --test` process, classifies results, and compares them with the inventory |
 | `regression/inventory.json` | Every registered test file and test name, with its expected class: `PASS` or `EXPECTED_FAILURE` |
 | `regression/baseline-check.js` | Read-only checks of the committed P2 baseline, plus a reproduction run |
+| `regression/browser-suite.js` | Runs Playwright for P4, classifies its JSON report, and checks that no process from the run outlives it |
 | `regression/fixtures/*.fixture.js` | Files with known outcomes, used by the runner's self-check (they are not `*.test.js`, so no suite picks them up) |
 
 ## Running suites individually
@@ -36,6 +41,7 @@ node --test tests/unit/                        # P1
 node --test tests/integration/                 # P2
 node tests/integration/generate-baseline.js --out "$(mktemp -d)" \
      --verify tests/integration/baselines/3d7b6dddf1ae   # P2 baseline reproduction only
+cd tests/browser && npx playwright test                 # P4 (after npm ci + playwright install chromium)
 ```
 
 Plain `node --test` prints `todo` for an expected failure, and it does **not** fail on a failing `todo` test. Use the unified runner for a correct pass/fail decision. It can also run a subset:
@@ -47,7 +53,7 @@ node tests/run-all.js --json report.json      # also write a machine-readable re
 node tests/run-all.js --concurrency 1         # files one at a time (default min(4, CPUs))
 ```
 
-Suite IDs: `P3-selfcheck`, `P0`, `P1`, `P2`, `P2-baseline`. A subset run is labelled `partial run` in the summary.
+Suite IDs: `P3-selfcheck`, `P0`, `P1`, `P2`, `P2-baseline`, `P4`. `--suite ID` selects suites and `--exclude ID` removes one. Suites that do not run are listed as `NOT RUN` in the summary, and the run is labelled `partial run`.
 
 ## How results are classified
 
@@ -72,6 +78,16 @@ Each run is also compared with `regression/inventory.json`. These are **inventor
 
 The runner also fails a file when `node:test`'s own count disagrees with the classified count, when tests are cancelled, or when the test process exits nonzero without a failing test.
 
+**P4 (Playwright).** The runner reads Playwright's JSON report:
+
+| Class | Rule |
+|---|---|
+| `PASS` | Status `expected` with expected status `passed` |
+| `EXPECTED_FAILURE` | A `test.fail()` test that failed as required **and** carries a `fail` annotation starting with `KNOWN DEFECT:` |
+| `UNEXPECTED` | A failure, a timeout, a skip, a flaky test (retries are 0), a `test.fail()` without the marker, or a known defect that now passes |
+
+P4 tests also fail on any undeclared console error, uncaught page exception or external network request (the `guard` fixture). The P4 suite also fails if any process started by the run (server, Chromium, helpers) is still alive afterwards. The check finds such processes through an environment marker in `/proc`, so it is Linux only.
+
 The `P3-selfcheck` suite runs first. It checks that the classifier labels the fixture files correctly (pass, expected failure, plain failure, known failure that passes, skip, failing todo, unmarked todo, crash, empty file) and that inventory drift is detected. If the classifier is broken, the run fails.
 
 ## Baseline verification
@@ -94,7 +110,7 @@ The `P2-baseline` suite (`regression/baseline-check.js`) checks:
 7. Reproduction: the existing P2 generator runs with `--out <new temp dir> --verify <committed dir>`. It re-runs all 26 experiments and compares params, seed, code hash and metrics of the 25 deterministic results plus the deterministic part of `requirements.json`, which must be exactly equal. The temp dir is deleted afterwards.
 8. A SHA-256 snapshot shows the baseline directory is byte-identical after the run.
 
-In addition, `run-all.js` snapshots `index.html`, `css/`, `js/`, `tests/harness/`, `tests/unit/` and `tests/integration/` before and after the run, and fails if anything changed. CI also checks that `git status` is clean after the run.
+In addition, `run-all.js` snapshots `index.html`, `css/`, `js/`, `tests/harness/`, `tests/unit/`, `tests/integration/` and `tests/browser/` before and after the run (without the git-ignored `node_modules/`, `test-results/`, `playwright-report/` and `.generated/`), and fails if anything changed. CI also checks that `git status` is clean after the run.
 
 **Nothing in the runner or CI writes to the baseline.** Calling `generate-baseline.js` without `--out` writes into `baselines/<codeHash12>/`, which is why the runner always passes a temporary `--out`.
 
@@ -150,11 +166,22 @@ Tests (P0-P2): 207 total | 187 passed | 20 expected failures (known defects, not
 
 ## Continuous integration
 
-`.github/workflows/regression.yml` runs on every push to `main` and every pull request targeting `main`, on `ubuntu-24.04` with Node.js 26 (`actions/setup-node`, major version pinned). Its steps:
+`.github/workflows/regression.yml` runs on every push to `main` and every pull request targeting `main`, on `ubuntu-24.04` with Node.js 26. All actions are pinned to commit SHAs. It has two jobs:
+
+- **`browser` (P4):**
+  - runs `npm ci` in `tests/browser` and `npx playwright install --with-deps chromium`;
+  - then runs the **complete** pipeline, `node tests/run-all.js` (P0–P2, baseline and P4);
+  - always uploads the Playwright HTML report (`playwright-report`), the screenshots, traces and JSON (`playwright-test-results`), and the regression JSON (`regression-report-full`);
+  - verifies that the run modified no file that is not git-ignored.
+
+  This is a separate job so the P0–P3 job stays dependency-free and fast.
+- **`regression` (P3):** described below. It runs `node tests/run-all.js --exclude P4`, so P4 shows as `NOT RUN` there.
+
+Steps of the `regression` job:
 
 1. Check out the repository.
 2. Set up Node 26 and print the version and commit.
-3. Run `node tests/run-all.js --json "$RUNNER_TEMP/regression-report.json"`. Each suite's output is in its own collapsible log group, unexpected failures appear as annotations, and the summary table is written to the job summary page.
+3. Run `node tests/run-all.js --exclude P4 --json "$RUNNER_TEMP/regression-report.json"`. Each suite's output is in its own collapsible log group, unexpected failures appear as annotations, and the summary table is written to the job summary page.
 4. Always run `git diff --exit-code` and require a clean `git status`, proving that the run modified, created and regenerated nothing.
 5. Always upload the JSON report as the `regression-report` artifact.
 
@@ -165,5 +192,5 @@ There is no `npm install` and no build step. The job fails on any unexpected fai
 - **No missing-file check in P2 `--verify`:** it compares `requirements.json` only when that file exists in the baseline being verified. P3 compensates with the exact file-set check (check 2); the P2 verifier is unchanged.
 - **Exact float equality across Node versions:** baseline equality is exact on floating-point results computed by V8. The baseline was produced with Node v26.13.1. A different V8 build could in principle change the last bits of `Math.*` results and make verification fail. CI pins the Node major version for this reason. If this happens, investigate before regenerating anything.
 - **One timing-based SPEC test:** `IT-SP-03` asserts a real-time factor below 1. Measured values are about 0.0015–0.005, so the margin is more than 200×.
-- **Browser behaviour is not covered:** real `decodeAudioData` resampling, microphone and `MediaRecorder`, Web Audio playback, Chart.js and the `app.js`/`analysis.js` UI are not tested here (planned for P4). Their file hashes are still recorded and checked.
-- **Action versions:** workflow actions are pinned to major tags (`@v4`), not commit SHAs.
+- **P4 runs Chromium only, on Linux, through a fake capture device.** See the limitations in [browser/README.md](browser/README.md).
+- **P4's offline test strategy:** the page loads Chart.js from an unpinned CDN URL. P4 replaces that response with the pinned npm copy, so a future CDN version is not what the tests exercise.

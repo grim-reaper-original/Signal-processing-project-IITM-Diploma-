@@ -2,9 +2,9 @@
 'use strict';
 
 /*
- * Unified regression run for the DTMF Signal Lab (P3).
+ * Unified regression run for the DTMF Signal Lab (P3, extended for P4).
  *
- *   node tests/run-all.js [--suite ID ...] [--json FILE] [--concurrency N]
+ *   node tests/run-all.js [--suite ID ...] [--exclude ID ...] [--json FILE] [--concurrency N]
  *   node tests/run-all.js --write-inventory      (deliberate; see tests/README.md)
  *
  * Suites, in order:
@@ -13,6 +13,8 @@
  *   P1            tests/unit/*.test.js
  *   P2            tests/integration/*.test.js
  *   P2-baseline   committed baseline integrity + reproduction (read-only)
+ *   P4            tests/browser/specs/*.spec.js in Chromium via Playwright
+ *                 (needs `npm ci` and `playwright install chromium` in tests/browser)
  * plus a final check that no application, test or baseline file changed.
  *
  * Every suite runs even if an earlier one fails. Exit code 0 only when every
@@ -26,6 +28,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { runFiles, compareInventory } = require('./regression/runner');
 const { snapshot, diffSnapshots, ROOT } = require('./regression/baseline-check');
+const browserSuite = require('./regression/browser-suite');
 
 const INVENTORY_FILE = path.join(__dirname, 'regression', 'inventory.json');
 const GHA = process.env.GITHUB_ACTIONS === 'true';
@@ -35,18 +38,23 @@ const SUITES = [
     { id: 'P0', title: 'P0 harness', type: 'tests', dir: 'tests/harness/test' },
     { id: 'P1', title: 'P1 unit', type: 'tests', dir: 'tests/unit' },
     { id: 'P2', title: 'P2 integration', type: 'tests', dir: 'tests/integration' },
-    { id: 'P2-baseline', title: 'P2 baseline integrity', type: 'baseline' }
+    { id: 'P2-baseline', title: 'P2 baseline integrity', type: 'baseline' },
+    { id: 'P4', title: 'P4 browser (Chromium)', type: 'browser', dir: 'tests/browser/specs' }
 ];
+const isTestSuite = suite => suite.type === 'tests' || suite.type === 'browser';
 
-// Files that must not change while the pipeline runs.
-const PROTECTED = ['index.html', 'css', 'js', 'tests/harness', 'tests/unit', 'tests/integration'];
+// Files that must not change while the pipeline runs. For tests/browser, the
+// git-ignored outputs (node_modules, test-results, playwright-report,
+// .generated) are excluded; Playwright writes them on every run.
+const PROTECTED = ['index.html', 'css', 'js', 'tests/harness', 'tests/unit', 'tests/integration', 'tests/browser'];
 
 // ---------------------------------------------------------------- arguments
 function parseArgs(argv) {
-    const args = { suites: [], json: null, concurrency: Math.max(1, Math.min(4, os.cpus().length)), writeInventory: false };
+    const args = { suites: [], exclude: [], json: null, concurrency: Math.max(1, Math.min(4, os.cpus().length)), writeInventory: false };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === '--suite') args.suites.push(argv[++i]);
+        else if (a === '--exclude') args.exclude.push(argv[++i]);
         else if (a === '--json') args.json = argv[++i];
         else if (a === '--concurrency') args.concurrency = Number(argv[++i]);
         else if (a === '--write-inventory') args.writeInventory = true;
@@ -55,7 +63,7 @@ function parseArgs(argv) {
             process.exit(0);
         } else throw new Error(`Unknown argument ${a}`);
     }
-    for (const s of args.suites) if (!SUITES.some(x => x.id === s)) throw new Error(`Unknown suite ${s}; known: ${SUITES.map(x => x.id).join(', ')}`);
+    for (const s of [...args.suites, ...args.exclude]) if (!SUITES.some(x => x.id === s)) throw new Error(`Unknown suite ${s}; known: ${SUITES.map(x => x.id).join(', ')}`);
     if (!Number.isInteger(args.concurrency) || args.concurrency < 1) throw new Error('--concurrency must be a positive integer');
     return args;
 }
@@ -83,10 +91,19 @@ function protectedSnapshot() {
     for (const p of PROTECTED) {
         const abs = path.join(ROOT, p);
         if (!fs.existsSync(abs)) continue;
-        if (fs.statSync(abs).isDirectory()) {
+        if (p === 'tests/browser') {
+            // Skip generated output before descending; ignore symlinks.
+            for (const entry of fs.readdirSync(abs, { withFileTypes: true })) {
+                if (browserSuite.GENERATED.includes(entry.name) || entry.isSymbolicLink()) continue;
+                const child = path.join(abs, entry.name);
+                if (entry.isDirectory()) for (const [k, v] of Object.entries(snapshot(child))) snap[`${p}/${entry.name}/${k}`] = v;
+                else if (entry.isFile()) snap[`${p}/${entry.name}`] = require('node:crypto').createHash('sha256').update(fs.readFileSync(child)).digest('hex');
+            }
+        } else if (fs.statSync(abs).isDirectory()) {
             for (const [k, v] of Object.entries(snapshot(abs))) snap[`${p}/${k}`] = v;
         } else {
-            for (const [k, v] of Object.entries(snapshot(path.dirname(abs)))) if (k === path.basename(abs)) snap[p] = v;
+            // Single file: hash it directly (P3 hashed the whole parent directory, i.e. the repository root, and picked this entry).
+            snap[p] = require('node:crypto').createHash('sha256').update(fs.readFileSync(abs)).digest('hex');
         }
     }
     return snap;
@@ -114,6 +131,21 @@ async function runTestSuite(suite, inventory, concurrency) {
     const counts = tally(results);
     const ok = counts.unexpected === 0 && problems.length === 0 && inventoryIssues.length === 0;
     return { suite, ok, files, runs, results, counts, problems, inventoryIssues };
+}
+
+async function runBrowserTestSuite(suite, inventory) {
+    const r = await browserSuite.runBrowserSuite();
+    const results = r.runs.flatMap(run => run.results.map(t => ({ ...t, file: run.file })));
+    const problems = [...r.problems, ...r.runs.flatMap(run => run.problems.map(p => `${run.file}: ${p}`))];
+    const suiteInventory = inventory && inventory.suites && inventory.suites[suite.id];
+    const inventoryIssues = r.runs.length === 0 ? []
+        : suiteInventory ? compareInventory(r.runs, suiteInventory, r.files)
+            : [`no inventory for suite ${suite.id} in ${path.relative(ROOT, INVENTORY_FILE)}`];
+    if (r.files.length === 0) problems.push(`no spec files found in ${suite.dir}`);
+    const counts = tally(results);
+    const ok = counts.unexpected === 0 && problems.length === 0 && inventoryIssues.length === 0 && results.length > 0;
+    return { suite, ok, files: r.files, runs: r.runs, results, counts, problems, inventoryIssues,
+        environment: r.environment, timing: { playwrightWallSeconds: r.wallMs / 1000, leakCheck: r.leakCheck }, playwrightOutput: r.stdout };
 }
 
 // The classifier must label fixture files exactly as expected, and the
@@ -156,13 +188,22 @@ async function runSelfCheck(concurrency) {
         'a.test.js: "T2" is PASS, inventory says EXPECTED_FAILURE', 'a.test.js: missing test "T3"', 'a.test.js: test "T4" is not in the inventory'];
     checks.push({ name: 'inventory drift detected (new/missing file, missing/new test, reclassification)', ok: JSON.stringify(issues) === JSON.stringify(want), detail: issues.length + ' issues' });
 
+    // Playwright result classification on synthetic report entries.
+    const pw = (status, expectedStatus, annotations = [], resultStatus = 'passed') => browserSuite.classifyPlaywrightTest({ status, expectedStatus, annotations, results: [{ status: resultStatus }] }).status;
+    const known = [{ type: 'fail', description: 'KNOWN DEFECT: x' }];
+    const pwGot = [pw('expected', 'passed'), pw('expected', 'failed', known, 'failed'), pw('expected', 'failed', [{ type: 'fail', description: 'other' }], 'failed'),
+        pw('unexpected', 'failed', known, 'passed'), pw('unexpected', 'passed', [], 'failed'), pw('unexpected', 'passed', [], 'timedOut'),
+        pw('skipped', 'skipped', [], 'skipped'), pw('flaky', 'passed', [], 'passed')];
+    const pwWant = ['PASS', 'EXPECTED_FAILURE', 'UNEXPECTED', 'UNEXPECTED', 'UNEXPECTED', 'UNEXPECTED', 'UNEXPECTED', 'UNEXPECTED'];
+    checks.push({ name: 'Playwright classification (pass, known defect, unmarked fail, defect now passing, failure, timeout, skip, flaky)', ok: JSON.stringify(pwGot) === JSON.stringify(pwWant), detail: pwGot.join(', ') });
+
     return { suite: SUITES[0], ok: checks.every(c => c.ok), checks, counts: { checks: checks.length, passed: checks.filter(c => c.ok).length } };
 }
 
 async function runBaselineSuite() {
     const { checkBaseline } = require('./regression/baseline-check');
     const r = await checkBaseline();
-    return { suite: SUITES[4], ok: r.checks.length > 0 && r.checks.every(c => c.ok), checks: r.checks, baselineDir: r.baselineDir, timing: r.timing,
+    return { suite: SUITES.find(s => s.id === 'P2-baseline'), ok: r.checks.length > 0 && r.checks.every(c => c.ok), checks: r.checks, baselineDir: r.baselineDir, timing: r.timing,
         counts: { checks: r.checks.length, passed: r.checks.filter(c => c.ok).length } };
 }
 
@@ -201,7 +242,9 @@ function printChecks(s) {
 function summaryRows(results) {
     const rows = [];
     for (const s of results) {
-        if (s.suite.type === 'tests') {
+        if (s.notRun) {
+            rows.push([s.suite.title, '-', '-', '-', '-', '-', '-', 'NOT RUN']);
+        } else if (isTestSuite(s.suite) && s.runs) {
             rows.push([s.suite.title, s.files.length, s.counts.tests, s.counts.pass, s.counts.expectedFailures, s.counts.unexpected, s.inventoryIssues.length + s.problems.length, s.ok ? 'PASS' : 'FAIL']);
         } else {
             rows.push([s.suite.title, '-', `${s.counts.checks} checks`, s.counts.passed, '-', s.counts.checks - s.counts.passed, '-', s.ok ? 'PASS' : 'FAIL']);
@@ -221,10 +264,12 @@ function printTable(rows) {
     for (const r of all.slice(1)) out(line(r));
 }
 
-function markdown(rows, overall, totals, integrity, partial) {
+const totalsLine = (label, t) => `Tests (${label}): ${t.tests} total | ${t.pass} passed | ${t.expectedFailures} expected failures (known defects, not passes) | ${t.unexpected} unexpected failures`;
+
+function markdown(rows, overall, totalsByGroup, integrity, partial) {
     const lines = [`## DTMF regression: ${overall ? 'PASS' : 'FAIL'}${partial ? ' (partial run)' : ''}`, '',
         `| ${HEAD.join(' | ')} |`, `|${HEAD.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.join(' | ')} |`), '',
-        `Tests P0-P2: **${totals.tests}** total, **${totals.pass}** passed, **${totals.expectedFailures}** expected failures (known defects, not passes), **${totals.unexpected}** unexpected failures.`,
+        ...totalsByGroup.map(([label, t]) => `${totalsLine(label, t)}  `),
         '', `Protected files unchanged: **${integrity.ok ? 'yes' : 'NO'}**`];
     return lines.join('\n') + '\n';
 }
@@ -232,9 +277,17 @@ function markdown(rows, overall, totals, integrity, partial) {
 // ---------------------------------------------------------------- inventory writing
 async function writeInventory(concurrency) {
     const suites = {};
-    for (const suite of SUITES.filter(s => s.type === 'tests')) {
-        const files = discover(suite.dir);
-        const runs = await runFiles(files, ROOT, concurrency);
+    for (const suite of SUITES.filter(isTestSuite)) {
+        let files;
+        let runs;
+        if (suite.type === 'browser') {
+            const b = await browserSuite.runBrowserSuite();
+            if (b.problems.length) throw new Error(`refusing to write an inventory: ${b.problems.join('; ')}`);
+            ({ files, runs } = b);
+        } else {
+            files = discover(suite.dir);
+            runs = await runFiles(files, ROOT, concurrency);
+        }
         const bad = runs.flatMap(r => [...r.problems, ...r.results.filter(t => t.status === 'UNEXPECTED').map(t => `${t.name}: ${t.reason}`)].map(x => `${r.file}: ${x}`));
         if (bad.length) throw new Error(`refusing to write an inventory while there are unexpected results:\n  ${bad.join('\n  ')}`);
         suites[suite.id] = Object.fromEntries(runs.map(r => [r.file, Object.fromEntries(r.results.map(t => [t.name, t.status]))]));
@@ -243,7 +296,7 @@ async function writeInventory(concurrency) {
     }
     const previous = loadInventory();
     const doc = {
-        description: 'Registered tests and their expected classification. PASS or EXPECTED_FAILURE (a knownFailure SPEC test that fails as documented). ' +
+        description: 'Registered tests and their expected classification. PASS or EXPECTED_FAILURE (a knownFailure SPEC test, or a P4 test.fail() with a KNOWN DEFECT annotation, that fails as documented). ' +
             'Any difference from this file fails tests/run-all.js. Update only deliberately with --write-inventory and review the diff.',
         suites
     };
@@ -258,7 +311,7 @@ async function main() {
         await writeInventory(args.concurrency);
         return;
     }
-    const selected = args.suites.length ? SUITES.filter(s => args.suites.includes(s.id)) : SUITES;
+    const selected = (args.suites.length ? SUITES.filter(s => args.suites.includes(s.id)) : SUITES).filter(s => !args.exclude.includes(s.id));
     const partial = selected.length !== SUITES.length;
     const started = Date.now();
     const before = protectedSnapshot();
@@ -274,40 +327,53 @@ async function main() {
         try {
             if (suite.type === 'selfcheck') r = await runSelfCheck(args.concurrency);
             else if (suite.type === 'tests') r = await runTestSuite(suite, inventory, args.concurrency);
+            else if (suite.type === 'browser') r = await runBrowserTestSuite(suite, inventory);
             else r = await runBaselineSuite();
         } catch (error) {
             r = { suite, ok: false, checks: [{ name: 'suite runner', ok: false, detail: error.stack.split('\n').slice(0, 4).join(' | ') }], counts: { checks: 1, passed: 0 } };
         }
         r.wallSeconds = (Date.now() - t0) / 1000;
-        if (suite.type === 'tests' && r.runs) printTestSuiteDetail(r);
-        else printChecks(r);
+        if (isTestSuite(suite) && r.runs) {
+            printTestSuiteDetail(r);
+            if (suite.type === 'browser' && r.environment) out(`  Browser: ${r.environment.browserVersion}; AudioContext ${r.environment.sampleRate} Hz; leak check: ${r.timing.leakCheck}`);
+            if (suite.type === 'browser' && !r.ok && r.playwrightOutput) out(`  Playwright output (tail):\n    ${r.playwrightOutput.trim().split('\n').slice(-40).join('\n    ')}`);
+        } else printChecks(r);
         out(`  ${suite.title}: ${r.ok ? 'PASS' : 'FAIL'} (${r.wallSeconds.toFixed(1)} s)`);
         endGroup();
         results.push(r);
     }
 
+    for (const suite of SUITES.filter(s => !selected.includes(s))) results.push({ suite, notRun: true, ok: true });
+    results.sort((a, b) => SUITES.indexOf(a.suite) - SUITES.indexOf(b.suite));
+
     const changes = diffSnapshots(before, protectedSnapshot());
     const integrity = { ok: changes.length === 0, changes, files: Object.keys(before).length };
 
-    const testSuites = results.filter(r => r.suite.type === 'tests' && r.counts.tests !== undefined);
-    const totals = testSuites.reduce((a, s) => ({
+    const sum = list => list.reduce((a, s) => ({
         tests: a.tests + s.counts.tests, pass: a.pass + s.counts.pass,
         expectedFailures: a.expectedFailures + s.counts.expectedFailures, unexpected: a.unexpected + s.counts.unexpected
     }), { tests: 0, pass: 0, expectedFailures: 0, unexpected: 0 });
+    const ran = results.filter(r => !r.notRun && isTestSuite(r.suite) && r.counts && r.counts.tests !== undefined);
+    const totals = sum(ran.filter(r => r.suite.type === 'tests'));
+    const browserTotals = sum(ran.filter(r => r.suite.type === 'browser'));
+    const allTotals = sum(ran);
+    const totalsByGroup = [['P0-P2', totals], ...(results.some(r => r.suite.id === 'P4' && !r.notRun) ? [['P4 browser', browserTotals], ['all', allTotals]] : [])];
     const overall = results.every(r => r.ok) && integrity.ok;
     const rows = summaryRows(results);
 
     out('\n=== Regression summary ===');
     printTable(rows);
     out('');
-    out(`Tests (P0-P2): ${totals.tests} total | ${totals.pass} passed | ${totals.expectedFailures} expected failures (known defects, not passes) | ${totals.unexpected} unexpected failures`);
-    const baseline = results.find(r => r.suite.id === 'P2-baseline');
+    for (const [label, t] of totalsByGroup) out(totalsLine(label, t));
+    const baseline = results.find(r => r.suite.id === 'P2-baseline' && !r.notRun);
+    const notRun = results.filter(r => r.notRun).map(r => r.suite.id);
+    if (notRun.length) out(`Not run (excluded or not selected): ${notRun.join(', ')}`);
     out(`Baseline verification: ${baseline ? `${baseline.ok ? 'PASS' : 'FAIL'} (${baseline.counts.passed}/${baseline.counts.checks} checks, ${baseline.baselineDir || 'n/a'})` : 'not run'}`);
     out(`Protected files unchanged: ${integrity.ok ? `yes (${integrity.files} files)` : `NO: ${changes.join('; ')}`}`);
     if (!integrity.ok) annotate('Workspace integrity', `files changed during the run: ${changes.join('; ')}`);
     out(`Overall: ${overall ? 'PASS' : 'FAIL'}${partial ? ' (partial run: not all suites selected)' : ''}  [${((Date.now() - started) / 1000).toFixed(1)} s]`);
 
-    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown(rows, overall, totals, integrity, partial));
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, markdown(rows, overall, totalsByGroup, integrity, partial));
 
     if (args.json) {
         const json = {
@@ -317,7 +383,9 @@ async function main() {
             // Everything under `deterministic` must be identical between runs on the same code.
             deterministic: {
                 totals,
-                suites: results.map(r => ({
+                browserTotals,
+                notRun,
+                suites: results.filter(r => !r.notRun).map(r => ({
                     id: r.suite.id, ok: r.ok, counts: r.counts,
                     tests: r.results ? r.results.map(t => ({ file: t.file, name: t.name, status: t.status, reason: t.reason })) : undefined,
                     checks: r.checks ? r.checks.map(c => ({ name: c.name, ok: c.ok, detail: c.detail })) : undefined,
@@ -330,7 +398,8 @@ async function main() {
             timing: {
                 node: process.version, platform: `${os.platform()} ${os.arch()}`, cpu: os.cpus()[0] && os.cpus()[0].model,
                 totalSeconds: (Date.now() - started) / 1000,
-                suites: results.map(r => ({ id: r.suite.id, wallSeconds: r.wallSeconds, files: r.runs ? r.runs.map(x => ({ file: x.file, wallMs: Math.round(x.wallMs) })) : undefined, ...(r.timing || {}) }))
+                browserEnvironment: (results.find(r => r.environment) || {}).environment || null,
+                suites: results.filter(r => !r.notRun).map(r => ({ id: r.suite.id, wallSeconds: r.wallSeconds, files: r.runs ? r.runs.map(x => ({ file: x.file, wallMs: Math.round(x.wallMs) })) : undefined, ...(r.timing || {}) }))
             }
         };
         fs.mkdirSync(path.dirname(path.resolve(args.json)), { recursive: true });

@@ -1,5 +1,5 @@
 {
-  "description": "Registered tests and their expected classification. PASS or EXPECTED_FAILURE (a knownFailure SPEC test that fails as documented). Any difference from this file fails tests/run-all.js. Update only deliberately with --write-inventory and review the diff.",
+  "description": "Registered tests and their expected classification. PASS or EXPECTED_FAILURE (a knownFailure SPEC test, or a P4 test.fail() with a KNOWN DEFECT annotation, that fails as documented). Any difference from this file fails tests/run-all.js. Update only deliberately with --write-inventory and review the diff.",
   "suites": {
     "P0": {
       "tests/harness/test/load-app.test.js": {
@@ -256,6 +256,71 @@
         "IT-WR-05 [CHAR] pass-band failure is confined to 11025 Hz and to its top two frequencies": "PASS",
         "IT-WR-06 [SPEC] images that fold into the DTMF band are attenuated by >= 40 dB": "EXPECTED_FAILURE",
         "IT-WR-07 [CHAR] integer-ratio rates are pure decimation: images pass at full level": "PASS"
+      }
+    },
+    "P4": {
+      "tests/browser/specs/analysis.spec.js": {
+        "chromium › analysis charts › ANA-01 before any decode no chart exists and the placeholder text is shown": "PASS",
+        "chromium › analysis charts › ANA-02 decoding \"5\" creates and renders the waveform and Goertzel charts": "PASS",
+        "chromium › analysis charts › ANA-03 a new signal updates the same chart instances (no duplicates)": "PASS",
+        "chromium › analysis charts › ANA-04 twelve consecutive updates keep exactly two chart instances": "PASS",
+        "chromium › analysis charts › ANA-05 [CHAR] a decode without a valid frame shows a message and leaves the previous charts unchanged": "PASS",
+        "chromium › analysis charts › ANA-06 leaving and returning to the tab, and resizing, keep the charts rendered": "PASS",
+        "chromium › analysis charts › ANA-07 [CHAR] with the Chart.js CDN unreachable, decoding still works and the analysis reports it": "PASS"
+      },
+      "tests/browser/specs/audio-context.spec.js": {
+        "chromium › browser audio › AUD-01 AudioContext is available and the audio environment is recorded": "PASS",
+        "chromium › browser audio › AUD-02 real decodeAudioData resamples every file to the context rate; the app then resamples to 8 kHz": "PASS",
+        "chromium › browser audio › AUD-04 repeated playback and decoding reuse one AudioContext and leave no active sources": "PASS",
+        "chromium › browser audio › AUD-05 [CHAR] the app never closes its AudioContext; it is released only with the page": "PASS",
+        "chromium › browser audio › emulated 44100 Hz audio hardware › AUD-03 decoding through the UI is exact when the default context runs at 44100 Hz": "PASS",
+        "chromium › browser audio › emulated 22050 Hz audio hardware › AUD-03 decoding through the UI is exact when the default context runs at 22050 Hz": "PASS",
+        "chromium › browser audio › emulated 16000 Hz audio hardware › AUD-03 decoding through the UI is exact when the default context runs at 16000 Hz": "PASS"
+      },
+      "tests/browser/specs/decoder-file.spec.js": {
+        "chromium › decoder: audio file › DEC-01 a valid 8 kHz WAV decodes and the output is displayed": "PASS",
+        "chromium › decoder: audio file › DEC-02 each of the 12 keys decodes from its own file": "PASS",
+        "chromium › decoder: audio file › DEC-03 a 12-digit sequence decodes exactly": "PASS",
+        "chromium › decoder: audio file › DEC-04 repeated digits separated by 100 ms pauses are all detected": "PASS",
+        "chromium › decoder: audio file › DEC-05 a stereo 44.1 kHz WAV is mixed to mono and decoded": "PASS",
+        "chromium › decoder: audio file › DEC-06 WAV files at 8, 11.025, 16, 22.05, 44.1 and 48 kHz decode exactly": "PASS",
+        "chromium › decoder: audio file › DEC-07 silence decodes to \"no digits\" without error": "PASS",
+        "chromium › decoder: audio file › DEC-08 pressing Decode without a file asks for a file": "PASS",
+        "chromium › decoder: audio file › DEC-09 an empty file fails with a message and the decoder keeps working": "PASS",
+        "chromium › decoder: audio file › DEC-10 [CHAR] a truncated WAV is decoded leniently by Chromium: no digits, no error": "PASS",
+        "chromium › decoder: audio file › DEC-12 a WAV with a corrupted RIFF header fails with a message and the decoder keeps working": "PASS",
+        "chromium › decoder: audio file › DEC-11 an unsupported (text) file fails with a message": "PASS"
+      },
+      "tests/browser/specs/decoder-microphone.spec.js": {
+        "chromium-fake-microphone › decoder: microphone (fake capture device) › MIC-01 permission granted: records, decodes the fake input and releases the device": "PASS",
+        "chromium-fake-microphone › decoder: microphone (fake capture device) › MIC-02 permission denied: message shown, no stream, decoder unaffected": "PASS",
+        "chromium-fake-microphone › decoder: microphone (fake capture device) › MIC-03 controls: Stop before Start does nothing; Start while recording does not open a second stream": "PASS",
+        "chromium-fake-microphone › decoder: microphone (fake capture device) › MIC-04 an immediately stopped (near-empty) recording is handled and releases the device": "PASS",
+        "chromium-fake-microphone › decoder: microphone (fake capture device) › MIC-05 three consecutive sessions each decode and leave no live tracks or extra contexts": "PASS"
+      },
+      "tests/browser/specs/encoder.spec.js": {
+        "chromium › encoder › ENC-01 all 12 keypad keys append to the sequence and each starts one tone": "PASS",
+        "chromium › encoder › ENC-02 the sequence is cleared by editing the field (the UI has no clear button)": "PASS",
+        "chromium › encoder › ENC-03 playback starts one buffer source and stops by itself when the buffer ends": "PASS",
+        "chromium › encoder › ENC-04 [CHAR] pressing play again while playing starts a second, overlapping source": "PASS",
+        "chromium › encoder › ENC-05 [SPEC] repeated playback never overlaps (at most one active source)": "EXPECTED_FAILURE",
+        "chromium › encoder › ENC-06 downloaded WAV is a valid 8 kHz mono 16-bit file with the expected tones": "PASS",
+        "chromium › encoder › ENC-07 empty or invalid input is rejected with a message and produces no audio or file": "PASS",
+        "chromium › encoder › ENC-08 [CHAR] Download WAV does not apply the playback range checks (20 ms tone accepted)": "PASS"
+      },
+      "tests/browser/specs/navigation.spec.js": {
+        "chromium › NAV-01 page loads with title, initial state and no errors": "PASS",
+        "chromium › NAV-02 all four tabs are visible and exactly one panel is shown": "PASS",
+        "chromium › NAV-03 each tab shows its own panel and controls and hides the others": "PASS",
+        "chromium › NAV-04 repeated switching (40 switches) keeps the application working": "PASS"
+      },
+      "tests/browser/specs/noise.spec.js": {
+        "chromium › noise experiment › NZ-01 a reduced run (max 0 dB, 10 trials) completes and displays consistent results and a chart": "PASS",
+        "chromium › noise experiment › NZ-02 with the same seed the experiment output is identical after a reload": "PASS",
+        "chromium › noise experiment › NZ-03 invalid parameters are rejected with a message and nothing is computed": "PASS",
+        "chromium › noise experiment › NZ-04 repeated runs replace the chart (one instance) and follow the new SNR range": "PASS",
+        "chromium › noise experiment › NZ-05 [CHAR] without Chart.js the run throws after showing counts and the status stays \"Running\"": "PASS",
+        "chromium › noise experiment › NZ-06 [SPEC] without Chart.js the experiment still completes and reports its status": "EXPECTED_FAILURE"
       }
     }
   }
