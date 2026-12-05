@@ -1,0 +1,55 @@
+# Regression tests for the DTMF Signal Lab (P3).
+# Runs P0 harness, P1 unit and P2 integration tests plus P2 baseline
+# verification through tests/run-all.js. No npm install: the tests use only
+# Node.js built-ins. Baselines are read and verified, never regenerated.
+name: Regression tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: P0-P2 regression + baseline verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Show toolchain
+        run: |
+          node --version
+          git rev-parse HEAD
+
+      - name: Run unified regression suite
+        run: node tests/run-all.js --json "$RUNNER_TEMP/regression-report.json"
+
+      - name: Verify no tracked or untracked file was modified by the run
+        if: always()
+        run: |
+          git status --porcelain --untracked-files=all
+          git diff --exit-code
+          test -z "$(git status --porcelain --untracked-files=all)"
+
+      - name: Upload JSON report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-report
+          path: ${{ runner.temp }}/regression-report.json
+          if-no-files-found: warn
