@@ -158,8 +158,8 @@ H.unitCase({
     title: 'a single tone at a nominal DTMF frequency is never accepted (16 phases each)',
     fn: 'validateDTMFFrame (js/decoder.js)',
     expect: 'DTMF requires one tone from each group; 8 frequencies x 16 phases -> 0 accepted',
-    actual: '941 Hz accepted at 14/16 phases (as "*"), 1209 Hz 6/16, 852 Hz 4/16; leakage into the other group passes the ratio test',
-    knownFailure: 'no check that the second group contains a real tone (only a relative top-two ratio)'
+    actual: 'met since P6 (tone-presence check); before P6: 941 Hz accepted at 14/16 phases (as "*"), 1209 Hz 6/16, 852 Hz 4/16 ' +
+        '(no check that the second group contains a real tone; leakage passed the ratio test)'
 }, () => {
     const accepted = [];
     for (const f of [...S.LOW_FREQUENCIES, ...S.HIGH_FREQUENCIES]) {

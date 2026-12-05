@@ -1,0 +1,1034 @@
+{
+  "description": "Reviewed, intentional differences from the immutable reference baseline (tests/regression/reference-baseline.json). See tests/README.md, \"Baseline migrations\".",
+  "migrations": [
+    {
+      "id": "P6-01",
+      "defect": "IT-NG-04",
+      "summary": "Single-frequency frames must never be accepted as DTMF digits: tone-presence check (Hann vs rectangular Goertzel power, -40 dB) in validateDTMFFrame",
+      "status": "approved",
+      "approvedBy": "grim-reaper-original",
+      "approvedOn": "2026-12-05",
+      "candidateDirectory": "tests/integration/baselines/dadc23b3e45a",
+      "toCodeHash": "dadc23b3e45a06a81cb58f476b63986656ff296ecd977419a1b246a44deb49c3",
+      "causes": {
+        "negative.single-frequency.json": "TARGET of the correction (IT-NG-04). Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. Single nominal 852/941/1209 Hz tones no longer decode (16/16 -> 0/16 phases each). Clean sweep emitters 32 -> 25: the 7 removed are tones whose second \"group tone\" was leakage; the 25 remaining are off-nominal tones between or beside the groups whose power genuinely sits within 1-3 bins of two DTMF bins (frequency-deviation defect IT-NG-06/FV-12, not this one). Low-noise sweep: case 22 \"777\" -> \"77\" (one leakage frame fewer); case 40 \"*\" -> \"**\" is an ADVERSE interaction: the removed leakage frame leaves a two-frame gap and the two-frame re-arm rule (IT-RT-03 defect) emits the digit again. Emitting count unchanged (85).",
+        "requirements.json": "Mirror of negative.single-frequency and negative.dual-tone-grid values (REQ-NG-single nominal 16 -> 0 at 852/941/1209 Hz, sweep 32 -> 25; REQ-TF-reject3.5 dual-grid beyond-reject 545 -> 462). No requirement status changes: REQ-NG-single stays \"not met\" only because 25 off-nominal sweep tones still emit (deviation defect), REQ-TF-reject3.5 stays \"not met\" (462 > 0).",
+        "negative.dual-tone-grid.json": "Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. Pairs beyond the ±3.5 % reject limit whose acceptance relied on leakage (mostly decoded as \"*\" via 941/1209 leakage) are now rejected: accepted 1048 -> 957, beyondReject 545 -> 462 (improvement), between ±1.5..3.5 % 393 -> 385 (don't-care zone), withinAccept 110 unchanged. Per key: \"*\" 149 -> 66, \"7\" 39 -> 37; \"4\" 21 -> 22 and \"8\" 10 -> 11 because two beyond-limit pairs that P5 decoded wrongly through a leakage frame now decode as the key of their (out-of-tolerance) bins (deviation defect IT-NG-06, unchanged). examplesBeyondReject lists the first ten accepted cases, so its entries shift when earlier cases are no longer accepted.",
+        "timing.twist.json": "Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. At +28 dB twist, key \"0\" (941 + 1336 Hz) decoded \"0*\" in P5: in the tail frames the weak 1336 Hz tone lost to 941 Hz leakage into the 1209 Hz bin. Those frames are now rejected and \"0\" decodes exactly, so all 12 keys are accepted at +28 dB and the upper end of the all-keys window moves 26 -> 28 dB (improvement). Every other twist value is unchanged, including 10 keys at +30 dB and 9 keys at -30 dB.",
+        "timing.deviation-map.json": "Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. Key \"4\" at -2.6 % (between the accept and reject limits) now decodes; in P5 a leakage frame produced a wrong decode. contiguousAcceptFrom -0.025 -> -0.031 follows from that single map point. No point inside ±1.5 % or beyond ±3.5 % changed.",
+        "timing.per-frequency-deviation.json": "Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. Only far-shifted tones, all beyond ±3.5 %, changed: 1209 Hz moved -14 .. -28.5 % (into the low band) 12 acceptances lost, 2 gained; 941 Hz moved +18 .. +32 % (into the high band) 7 lost, 3 gained (farthest accepted above 0.32 -> 0.305). Acceptance there came from leakage; the 5 gains are cases where a removed leakage frame no longer corrupts the decode. No point within ±3.5 % changed.",
+        "timing.dead-spot-robustness.json": "ADVERSE interaction, explained. Only mechanism (by construction: the P6 diff adds one rejection path to validateDTMFFrame and changes no other computation): a frame is now rejected when the Hann-windowed Goertzel power of its selected low or high bin is below 1e-4 (-40 dB) of the rectangular-window power, i.e. the bin holds only leakage from a tone 4 or more bins away. Inside the ±1.5 % band at the rectangular-window dead spots (IT-TF-04 defect), the real high tone sits on the null of its bin, so some frames selected a leakage bin and gave a WRONG key (\"0\" for \"*\", \"2\" for \"1\", \"8\" for \"7\"). P6 rejects exactly those frames (traced: -40.1 .. -47.7 dB). In P5 the wrong-key frame happened to bridge the gap; in P6 the gap is two invalid frames and the two-frame re-arm rule (IT-RT-03 defect) emits the digit a second time (\"*\" -> \"**\"). Exactly 6 of the 5952 randomised trials changed (counted over all trials): \"*\" +0.013 0.5625 -> 0.4375 (2 trials), \"1\" +0.014 0.75 -> 0.6875, \"7\" +0.014 0.875 -> 0.8125, \"7\" +0.015 1 -> 0.9375 (new entry), and one \"1\" +0.013 trial that was already wrong in P5 (\"11\" -> \"111\", fraction unchanged). Remedy belongs to the dead-spot / re-arm corrections, not to this one."
+      },
+      "changes": [
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "accepted"
+          ],
+          "reference": 1048,
+          "candidate": 957,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "classes",
+            "between"
+          ],
+          "reference": 393,
+          "candidate": 385,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "classes",
+            "beyondReject"
+          ],
+          "reference": 545,
+          "candidate": 462,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "4",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "high"
+          ],
+          "reference": 1140,
+          "candidate": 1210,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.2208,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "6",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "high"
+          ],
+          "reference": 1160,
+          "candidate": 1430,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.2208,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "6",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "high"
+          ],
+          "reference": 1170,
+          "candidate": 1480,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.2208,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "high"
+          ],
+          "reference": 1180,
+          "candidate": 1110,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "decoded"
+          ],
+          "reference": "6",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "high"
+          ],
+          "reference": 1430,
+          "candidate": 1120,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "maxDeviation"
+          ],
+          "reference": 0.2208,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "decoded"
+          ],
+          "reference": "6",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "high"
+          ],
+          "reference": 1480,
+          "candidate": 1130,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "maxDeviation"
+          ],
+          "reference": 0.2208,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[9]",
+            "high"
+          ],
+          "reference": 1110,
+          "candidate": 1140,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "*"
+          ],
+          "reference": 149,
+          "candidate": 66,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "4"
+          ],
+          "reference": 21,
+          "candidate": 22,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "7"
+          ],
+          "reference": 39,
+          "candidate": 37,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "8"
+          ],
+          "reference": 10,
+          "candidate": 11,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "1209",
+            "outputs"
+          ],
+          "reference": [
+            "***",
+            "*****",
+            "****"
+          ],
+          "candidate": [],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "1209",
+            "phasesEmittingDigits"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "852",
+            "outputs"
+          ],
+          "reference": [
+            "7",
+            "77"
+          ],
+          "candidate": [],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "852",
+            "phasesEmittingDigits"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "941",
+            "outputs"
+          ],
+          "reference": [
+            "*"
+          ],
+          "candidate": [],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "nominal",
+            "941",
+            "phasesEmittingDigits"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepClean",
+            "cases"
+          ],
+          "reference": [
+            {
+              "decoded": "1",
+              "frequency": 520
+            },
+            {
+              "decoded": "1",
+              "frequency": 620
+            },
+            {
+              "decoded": "11",
+              "frequency": 720
+            },
+            {
+              "decoded": "4",
+              "frequency": 790
+            },
+            {
+              "decoded": "7",
+              "frequency": 830
+            },
+            {
+              "decoded": "7",
+              "frequency": 840
+            },
+            {
+              "decoded": "7",
+              "frequency": 880
+            },
+            {
+              "decoded": "77777",
+              "frequency": 890
+            },
+            {
+              "decoded": "*",
+              "frequency": 920
+            },
+            {
+              "decoded": "**",
+              "frequency": 930
+            },
+            {
+              "decoded": "*",
+              "frequency": 940
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            },
+            {
+              "decoded": "*",
+              "frequency": 970
+            },
+            {
+              "decoded": "*",
+              "frequency": 980
+            },
+            {
+              "decoded": "*",
+              "frequency": 990
+            },
+            {
+              "decoded": "*",
+              "frequency": 1010
+            },
+            {
+              "decoded": "*",
+              "frequency": 1020
+            },
+            {
+              "decoded": "*",
+              "frequency": 1030
+            },
+            {
+              "decoded": "*",
+              "frequency": 1040
+            },
+            {
+              "decoded": "*",
+              "frequency": 1060
+            },
+            {
+              "decoded": "*",
+              "frequency": 1070
+            },
+            {
+              "decoded": "*",
+              "frequency": 1080
+            },
+            {
+              "decoded": "*",
+              "frequency": 1090
+            },
+            {
+              "decoded": "*",
+              "frequency": 1110
+            },
+            {
+              "decoded": "*",
+              "frequency": 1120
+            },
+            {
+              "decoded": "*",
+              "frequency": 1130
+            },
+            {
+              "decoded": "*",
+              "frequency": 1140
+            },
+            {
+              "decoded": "*",
+              "frequency": 1160
+            },
+            {
+              "decoded": "*",
+              "frequency": 1170
+            },
+            {
+              "decoded": "*",
+              "frequency": 1180
+            },
+            {
+              "decoded": "*****",
+              "frequency": 1190
+            },
+            {
+              "decoded": "*****",
+              "frequency": 1210
+            }
+          ],
+          "candidate": [
+            {
+              "decoded": "1",
+              "frequency": 520
+            },
+            {
+              "decoded": "1",
+              "frequency": 620
+            },
+            {
+              "decoded": "11",
+              "frequency": 720
+            },
+            {
+              "decoded": "4",
+              "frequency": 790
+            },
+            {
+              "decoded": "7",
+              "frequency": 830
+            },
+            {
+              "decoded": "7",
+              "frequency": 840
+            },
+            {
+              "decoded": "7",
+              "frequency": 880
+            },
+            {
+              "decoded": "7",
+              "frequency": 890
+            },
+            {
+              "decoded": "**",
+              "frequency": 920
+            },
+            {
+              "decoded": "**",
+              "frequency": 930
+            },
+            {
+              "decoded": "*",
+              "frequency": 940
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            },
+            {
+              "decoded": "**",
+              "frequency": 980
+            },
+            {
+              "decoded": "*",
+              "frequency": 990
+            },
+            {
+              "decoded": "**",
+              "frequency": 1020
+            },
+            {
+              "decoded": "*",
+              "frequency": 1030
+            },
+            {
+              "decoded": "*",
+              "frequency": 1040
+            },
+            {
+              "decoded": "*",
+              "frequency": 1060
+            },
+            {
+              "decoded": "*",
+              "frequency": 1070
+            },
+            {
+              "decoded": "*",
+              "frequency": 1080
+            },
+            {
+              "decoded": "*",
+              "frequency": 1090
+            },
+            {
+              "decoded": "*",
+              "frequency": 1110
+            },
+            {
+              "decoded": "*",
+              "frequency": 1120
+            },
+            {
+              "decoded": "**",
+              "frequency": 1130
+            },
+            {
+              "decoded": "*",
+              "frequency": 1140
+            }
+          ],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepClean",
+            "emitting"
+          ],
+          "reference": 32,
+          "candidate": 25,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepWithLowNoise",
+            "cases",
+            "[22]",
+            "decoded"
+          ],
+          "reference": "777",
+          "candidate": "77",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepWithLowNoise",
+            "cases",
+            "[40]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "**",
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "dualGridBeyondReject"
+          ],
+          "reference": 545,
+          "candidate": 462,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-single]",
+            "measured",
+            "nominalEmitting",
+            "1209"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-single]",
+            "measured",
+            "nominalEmitting",
+            "852"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-single]",
+            "measured",
+            "nominalEmitting",
+            "941"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-single]",
+            "measured",
+            "sweepEmitting"
+          ],
+          "reference": 32,
+          "candidate": 25,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "*",
+            "pointsBelowFullAcceptance",
+            "[0]",
+            "acceptedFraction"
+          ],
+          "reference": 0.5625,
+          "candidate": 0.4375,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "1",
+            "pointsBelowFullAcceptance",
+            "[1]",
+            "acceptedFraction"
+          ],
+          "reference": 0.75,
+          "candidate": 0.6875,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "7",
+            "pointsBelowFullAcceptance"
+          ],
+          "reference": [
+            {
+              "acceptedFraction": 0.75,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.875,
+              "deviation": 0.014
+            }
+          ],
+          "candidate": [
+            {
+              "acceptedFraction": 0.75,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.8125,
+              "deviation": 0.014
+            },
+            {
+              "acceptedFraction": 0.9375,
+              "deviation": 0.015
+            }
+          ],
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.025,
+          "candidate": -0.031,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000000000111110111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.per-frequency-deviation.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perFrequency",
+            "1209",
+            "map"
+          ],
+          "reference": "00100000000100001000000100100010001000001011101111111111111110011111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "00100000000100001000000000010001000000000010100000010111111110011111111111111111111111100000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.per-frequency-deviation.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perFrequency",
+            "941",
+            "farthestAcceptedAbove"
+          ],
+          "reference": 0.32,
+          "candidate": 0.305,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.per-frequency-deviation.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perFrequency",
+            "941",
+            "map"
+          ],
+          "reference": "00000000000000000000000000000000000000000000000000000000000000000000000010011111111111111111111111011110111100111001110010000011100100000000010010000000000000000",
+          "candidate": "00000000000000000000000000000000000000000000000000000000000000000000000010011111111111111111111111011110111100111001000001110000100000000000010000000000000000000",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.twist.json",
+          "path": [
+            "metrics",
+            "measured",
+            "acceptedKeys",
+            "28"
+          ],
+          "reference": "123456789*#",
+          "candidate": "123456789*0#",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.twist.json",
+          "path": [
+            "metrics",
+            "measured",
+            "allKeysAcceptedToDb"
+          ],
+          "reference": 26,
+          "candidate": 28,
+          "expected": true,
+          "effect": "improvement"
+        }
+      ]
+    }
+  ]
+}

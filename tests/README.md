@@ -31,6 +31,8 @@ P3 files:
 | `regression/baseline-check.js` | Read-only checks of the committed P2 baseline, plus a reproduction run |
 | `regression/baseline-equivalence.js` | Read-only comparison of the current code's baseline with the immutable original baseline; the list of excluded fields is defined here (`IGNORED`) |
 | `regression/reference-baseline.json` | Pins the original baseline: its directory, code hash, source commit and the SHA-256 of all 28 files |
+| `regression/baseline-migrations.json` | P6: recorded, reviewed behaviour changes relative to the reference; only `approved` entries are applied (see [Baseline migrations](#baseline-migrations-p6)) |
+| `regression/migration-reports/*.md` | Human-readable comparison report for each migration, generated from the JSON record |
 | `regression/browser-suite.js` | Runs Playwright for P4, classifies its JSON report, and checks that no process from the run outlives it |
 | `regression/fixtures/*.fixture.js` | Files with known outcomes, used by the runner's self-check (they are not `*.test.js`, so no suite picks them up) |
 
@@ -55,7 +57,7 @@ File/Blob --readFileBytes--> ArrayBuffer --decodeAudioBuffer(ctx)--> AudioBuffer
   --decodeAudioSamples--> { sequence, digits, frames }      (+ samples, added by decodeAudioFile)
        for each start in getFrameStarts(n, frameSize, hopSize):
            frame  = extractFrame(samples, start, frameSize)
-           result = validateDTMFFrame(frame)                 RMS gate, Goertzel, dominance, key
+           result = validateDTMFFrame(frame)                 RMS gate, Goertzel, dominance, tone presence (P6), key
            frames.push({ time: start / 8000, result })
            nextDigitState(state, result ? result.key : null) two-frame confirmation, silence re-arm
   --> displayDecodedResult (app.js) --> updateAnalysis (analysis.js)
@@ -82,6 +84,7 @@ New helper interfaces (all pure unless noted):
 | `selectAnalysisFrame(frames)`, `extractFrameSamples(samples, time)` | the first accepted frame and its samples |
 | `buildWaveformData(frameSamples)`, `buildFrequencyData(detected)` | chart data: `{ labels, values }` and `{ labels, powers, colors }` |
 | `formatAnalysisSummary(detected)` | the analysis HTML, character for character as before |
+| `applyHannWindow(samples)`, `isToneAtBin(windowed, frequency, rectangularPower)` | P6 (IT-NG-04): `validateDTMFFrame` rejects a frame when the Hann-windowed Goertzel power of its selected low or high bin is below `TONE_PRESENCE.minWindowedPowerRatio` (1e-4, -40 dB) of the rectangular-window power, i.e. the bin holds no tone near it. This does not reject all leakage: for a lone tone the ratio is about −28 to −31 dB at 4 bins and stays above −40 dB out to about 7.5 bins; it falls below −40 dB for the IT-NG-04 cases (10.4–14.4 bins). See D1 in [defect-inventory.md](defect-inventory.md). `DECODER` and every other threshold are unchanged. |
 | `readEncoderSettings()`, `validateEncoderSettings(settings)` | `app.js`; the Play range check. The WAV download still skips it (known inconsistency, ENC-08). |
 
 Deliberately preserved for later phases: the double RMS computation in `validateDTMFFrame`, the double decode of microphone recordings, the download path that skips validation, the missing Chart.js guard in `noise.js` (NZ-06), overlapping playback (ENC-05), and the separate `calculateRMS` and `calculateSignalRMS`.
@@ -177,6 +180,8 @@ In addition, `run-all.js` snapshots `index.html`, `css/`, `js/`, `tests/harness/
 
 ## Baseline versioning and equivalence
 
+> **P6 (defect corrections) extends this with recorded migrations; see [Baseline migrations](#baseline-migrations-p6).** The reference stays the original `3d7b6dddf1ae/`.
+
 The code hash covers `js/dsp.js`, `encoder.js`, `decoder.js` and `noise.js` byte for byte, so even a comment change needs a new baseline directory. A new directory on its own proves only that the new code reproduces **itself**. The `P2-equivalence` suite (`regression/baseline-equivalence.js`) therefore compares the baseline of the current code with the original reference, `3d7b6dddf1ae/`, and fails the run unless they are equivalent. It checks:
 
 1. **Reference integrity:** all 28 reference files match the SHA-256 values pinned in `regression/reference-baseline.json`, and no file was added or removed.
@@ -223,6 +228,38 @@ node tests/run-all.js
 Review the new JSON (`git diff --no-index` against the old directory) and explain every changed value in the commit. Commit the new directory as its own change. Remove the old directory only if it no longer corresponds to any supported code version. P2 CHAR tests that pin measured values must then be reviewed as well. A changed behaviour is a finding, not something to update silently.
 
 `P2-equivalence` must still pass against the original reference. A refactoring that keeps behaviour passes it. A deliberate behaviour change, such as a later defect fix, makes it fail by design and names every changed value. Accepting such a change means choosing a new reference on purpose: pin the reviewed directory in `regression/reference-baseline.json` and explain why in the commit. Never edit or delete files in a pinned reference directory, and never add a field to `IGNORED` to make a run pass.
+
+## Baseline migrations (P6)
+
+A defect correction changes behaviour on purpose, so its baseline cannot be equivalent to the reference. Such a change is accepted only through a recorded, reviewed **migration** in `regression/baseline-migrations.json`. The reference (`reference-baseline.json`, `3d7b6dddf1ae/`) and every earlier baseline directory stay immutable.
+
+- A migration lists every changed value as an exact replacement: `file`, `path` (array of segments, array elements labelled `[id=…]`, `[path=…]` or `[N]`), `reference` (old value), `candidate` (new value), `expected` and `effect` (`improvement`, `neutral` or `adverse-interaction`), plus a `cause` per file.
+- `P2-equivalence` builds the expected state as *reference + approved migrations, in file order*. Each replacement must find exactly its recorded old value. The current baseline must then equal the expected state with the same exact comparison and the same `IGNORED` list. There are no tolerances, and a migration may not touch an excluded field.
+- A migration with `"status": "proposed"` is never applied. Approval means setting `"status": "approved"` with `approvedBy` and `approvedOn`; the check refuses an approved migration with a change not marked `expected: true` or a file without a cause.
+- Equivalence of the P5 baseline is unaffected: with no approved migration the expected state is the reference itself.
+
+Workflow for one correction (one defect, one migration):
+
+```
+node tests/integration/generate-baseline.js --out tests/integration/baseline-candidates/<codeHash12>   # candidate, NOT active
+node tests/regression/baseline-equivalence.js --propose --id P6-NN --defect <test id> \
+     --summary "<what changed>" --candidate tests/integration/baseline-candidates/<codeHash12>
+#   review: fill "causes", set "expected"/"effect" per change (the file is invalid until then)
+node tests/regression/baseline-equivalence.js --candidate tests/integration/baseline-candidates/<codeHash12>                     # must FAIL (not approved)
+node tests/regression/baseline-equivalence.js --candidate tests/integration/baseline-candidates/<codeHash12> --include-proposed  # preview: must pass
+```
+
+Activation, only after explicit approval of the differences:
+
+1. set the migration to `"approved"`, with `approvedBy` and `approvedOn`;
+2. `mv tests/integration/baseline-candidates/<codeHash12> tests/integration/baselines/<codeHash12>`. Use ordinary `mv`: a candidate is normally untracked, and `git mv` refuses untracked paths. Use `git mv` only if the candidate was already committed. The moved files must keep their SHA-256 values; the activated directory is untracked until it is committed;
+3. `node tests/run-all.js`.
+
+Until then `P2-baseline` check 1, `P2-equivalence` and IT-BL-01..03 fail, naming the unactivated candidate. These failures are the expected state of an unapproved correction, not test results to work around.
+
+| Migration | Defect | Status | Candidate | Report |
+|---|---|---|---|---|
+| P6-01 | IT-NG-04 (and its frame-level twin FV-09) | approved 2026-12-05, active | `baselines/dadc23b3e45a/` | [migration-reports/P6-01-IT-NG-04.md](regression/migration-reports/P6-01-IT-NG-04.md) |
 
 ## Adding a test without breaking determinism
 

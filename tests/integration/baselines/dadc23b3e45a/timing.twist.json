@@ -1,0 +1,107 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "dadc23b3e45a06a81cb58f476b63986656ff296ecd977419a1b246a44deb49c3",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 10710,
+          "path": "js/decoder.js",
+          "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T16:19:34.890Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.twist",
+    "params": {
+      "amplitude": 0.5,
+      "definition": "twist = 20 log10(ampLow / ampHigh), geometric mean amplitude A/2",
+      "fromDb": -40,
+      "padMs": 100,
+      "stepDb": 2,
+      "toDb": 40,
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 375952782,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "acceptedKeys": {
+        "0": "123456789*0#",
+        "2": "123456789*0#",
+        "4": "123456789*0#",
+        "6": "123456789*0#",
+        "8": "123456789*0#",
+        "10": "123456789*0#",
+        "12": "123456789*0#",
+        "14": "123456789*0#",
+        "16": "123456789*0#",
+        "18": "123456789*0#",
+        "20": "123456789*0#",
+        "22": "123456789*0#",
+        "24": "123456789*0#",
+        "26": "123456789*0#",
+        "28": "123456789*0#",
+        "30": "123456789*",
+        "32": "123456789*",
+        "34": "12346789*",
+        "36": "2345789*",
+        "38": "234679*",
+        "40": "24679*",
+        "-10": "123456789*0#",
+        "-12": "123456789*0#",
+        "-14": "123456789*0#",
+        "-16": "123456789*0#",
+        "-18": "123456789*0#",
+        "-2": "123456789*0#",
+        "-20": "123456789*0#",
+        "-22": "123456789*0#",
+        "-24": "123456789*0#",
+        "-26": "23456789*0#",
+        "-28": "2345679*0#",
+        "-30": "235679*0#",
+        "-32": "23569*0#",
+        "-34": "2369*0#",
+        "-36": "369*0#",
+        "-38": "369*0#",
+        "-4": "123456789*0#",
+        "-40": "369*0#",
+        "-6": "123456789*0#",
+        "-8": "123456789*0#"
+      },
+      "allKeysAcceptedFromDb": -24,
+      "allKeysAcceptedToDb": 28
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

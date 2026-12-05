@@ -45,8 +45,8 @@ unitCase({
 unitCase({
     id: 'IT-NG-04', kind: 'SPEC', title: 'a single DTMF frequency never decodes as a digit',
     fn: 'decodeAudioSamples', expect: '0 of 16 phases emit digits for each of the 8 nominal frequencies',
-    actual: '852 Hz -> "7"/"77", 941 Hz -> "*", 1209 Hz -> "***"... at all 16 phases',
-    knownFailure: 'Goertzel leakage of a single strong tone into a neighbouring group bin passes the dominance test'
+    actual: 'met since P6 (tone-presence check in validateDTMFFrame); before P6: 852 Hz -> "7"/"77", 941 Hz -> "*", 1209 Hz -> "***"... at all 16 phases ' +
+        '(Goertzel leakage of a single strong tone into a neighbouring group bin passed the dominance test)'
 }, async () => {
     const r = await experiment('negative.single-frequency');
     for (const [f, v] of Object.entries(r.measured.nominal)) assert.equal(v.phasesEmittingDigits, 0, `${f} Hz`);
@@ -54,13 +54,14 @@ unitCase({
 
 unitCase({
     id: 'IT-NG-05', kind: 'CHAR', title: 'single-tone sweep 300-3800 Hz: number of frequencies that emit digits',
-    fn: 'decodeAudioSamples', expect: 'clean: 32/351; with sigma 0.005 noise: 85/351; nominal emitters exactly 852, 941, 1209 Hz'
+    fn: 'decodeAudioSamples', expect: 'clean: 25/351; with sigma 0.005 noise: 85/351; no nominal emitters ' +
+        '(P6-01 IT-NG-04 correction; before: clean 32/351, nominal emitters 852, 941, 1209 Hz)'
 }, async () => {
     const m = (await experiment('negative.single-frequency')).measured;
-    assert.equal(m.sweepClean.emitting, 32);
+    assert.equal(m.sweepClean.emitting, 25);
     assert.equal(m.sweepWithLowNoise.emitting, 85);
     const emitters = Object.entries(m.nominal).filter(([, v]) => v.phasesEmittingDigits > 0).map(([f]) => f);
-    assert.deepEqual(emitters, ['852', '941', '1209']);
+    assert.deepEqual(emitters, []);
 });
 
 unitCase({
@@ -75,10 +76,11 @@ unitCase({
 
 unitCase({
     id: 'IT-NG-07', kind: 'CHAR', title: 'dual-tone grid acceptance counts',
-    fn: 'decodeAudioSamples', expect: '2706 tested, 1048 accepted: 110 within ±1.5 %, 393 between, 545 beyond ±3.5 %'
+    fn: 'decodeAudioSamples', expect: '2706 tested, 957 accepted: 110 within ±1.5 %, 385 between, 462 beyond ±3.5 % ' +
+        '(P6-01 IT-NG-04 correction; before: 1048 accepted, 393 between, 545 beyond)'
 }, async () => {
     const m = (await experiment('negative.dual-tone-grid')).measured;
-    assert.deepEqual([m.tested, m.accepted, m.classes.withinAccept, m.classes.between, m.classes.beyondReject], [2706, 1048, 110, 393, 545]);
+    assert.deepEqual([m.tested, m.accepted, m.classes.withinAccept, m.classes.between, m.classes.beyondReject], [2706, 957, 110, 385, 462]);
 });
 
 unitCase({

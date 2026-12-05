@@ -73,12 +73,13 @@ unitCase({
 
 unitCase({
     id: 'IT-TF-07', kind: 'CHAR', title: 'contiguous acceptance range per key (0.1 % grid)',
-    fn: 'decodeAudioSamples', expect: 'measured [from, to] fractions as recorded in the P2 baseline'
+    fn: 'decodeAudioSamples', expect: 'measured [from, to] fractions as recorded in the P2 baseline ' +
+        '(P6-01 IT-NG-04 correction: key 4 from -0.025 to -0.031)'
 }, async () => {
     const r = await experiment('timing.deviation-map');
     const expected = {
         0: [-0.015, 0.027], 1: [-0.027, 0.012], 2: [-0.026, 0.028], 3: [-0.017, 0.015],
-        4: [-0.025, 0.035], 5: [-0.034, 0.027], 6: [-0.017, 0.015], 7: [-0.032, 0.012],
+        4: [-0.031, 0.035], 5: [-0.034, 0.027], 6: [-0.017, 0.015], 7: [-0.032, 0.012],
         8: [-0.026, 0.009], 9: [-0.017, 0.015], '*': [-0.015, 0.012], '#': [-0.016, 0.015]
     };
     for (const k of C.KEYS) {
@@ -89,12 +90,13 @@ unitCase({
 
 unitCase({
     id: 'IT-TF-08', kind: 'CHAR', title: 'single-group deviation: contiguous and farthest accepted per frequency',
-    fn: 'decodeAudioSamples', expect: '0.5 % grid over ±40 %; 1633 Hz untestable; farthest accepted 1209 Hz at -39 %'
+    fn: 'decodeAudioSamples', expect: '0.5 % grid over ±40 %; 1633 Hz untestable; farthest accepted 1209 Hz at -39 % ' +
+        '(P6-01 IT-NG-04 correction: 941 Hz farthest accepted above 0.32 -> 0.305)'
 }, async () => {
     const r = await experiment('timing.per-frequency-deviation');
     const expected = {
         697: [-0.06, 0.035, -0.27, 0.05], 770: [-0.02, 0.035, -0.035, 0.045], 852: [-0.025, 0.055, -0.025, 0.055],
-        941: [-0.025, 0.085, -0.04, 0.32], 1209: [-0.085, 0.03, -0.39, 0.03], 1336: [-0.04, 0.025, -0.25, 0.025],
+        941: [-0.025, 0.085, -0.04, 0.305], 1209: [-0.085, 0.03, -0.39, 0.03], 1336: [-0.04, 0.025, -0.25, 0.025],
         1477: [-0.03, 0.035, -0.04, 0.035]
     };
     for (const [f, e] of Object.entries(expected)) {
@@ -124,11 +126,12 @@ unitCase({
 
 unitCase({
     id: 'IT-TF-11', kind: 'CHAR', title: 'twist window: all keys accepted from -24 dB to +26 dB',
-    fn: 'decodeAudioSamples', expect: 'window [-24, +26] dB (2 dB grid); 10 keys at +30 dB, 9 keys at -30 dB'
+    fn: 'decodeAudioSamples', expect: 'window [-24, +28] dB (2 dB grid); 10 keys at +30 dB, 9 keys at -30 dB ' +
+        '(P6-01 IT-NG-04 correction: upper end 26 -> 28 dB; the title keeps the pre-P6 value because it is the registered test name)'
 }, async () => {
     const r = await experiment('timing.twist');
     assert.equal(r.measured.allKeysAcceptedFromDb, -24);
-    assert.equal(r.measured.allKeysAcceptedToDb, 26);
+    assert.equal(r.measured.allKeysAcceptedToDb, 28);
     assert.equal(r.measured.acceptedKeys[30].length, 10);
     assert.equal(r.measured.acceptedKeys[-30].length, 9);
 });

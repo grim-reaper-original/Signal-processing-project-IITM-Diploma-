@@ -57,6 +57,38 @@ function getTopTwo(values) {
 // FRAME VALIDATION
 // -----------------------------------------
 
+// Tone-presence check (see validateDTMFFrame), added in P6 for IT-NG-04.
+// With the rectangular window a strong tone leaks into every other DTMF
+// bin, and the relative dominance test cannot tell that leakage from a
+// tone: a single 852, 941 or 1209 Hz tone decoded as a digit. A Hann
+// window suppresses far leakage but keeps a real tone near the bin:
+// Hann / rectangular power at a bin is >= -8.2 dB for a tone within
+// 1.5 bins (covers the DTMF ±3.5 % band), about -21 to -28 dB at 2-3
+// bins, and -45 to -52 dB for a tone 4 or more bins away (leakage).
+// A bin below 1e-4 (-40 dB) therefore holds no tone near it.
+const TONE_PRESENCE = {
+    minWindowedPowerRatio: 0.0001
+};
+
+// Samples multiplied by a periodic Hann window
+function applyHannWindow(samples) {
+    const N = samples.length;
+    const windowed = new Float64Array(N);
+
+    for (let n = 0; n < N; n++) {
+        windowed[n] = samples[n] * (0.5 - 0.5 * Math.cos(2 * Math.PI * n / N));
+    }
+
+    return windowed;
+}
+
+// True when the rectangular-window power at frequency comes from a tone
+// near that bin rather than from leakage
+function isToneAtBin(windowedSamples, frequency, rectangularPower) {
+    return goertzel(windowedSamples, frequency) >=
+        rectangularPower * TONE_PRESENCE.minWindowedPowerRatio;
+}
+
 // Validate one frame before accepting a detected digit.
 // Returns null, or { key, powers, lowFrequency, highFrequency, rms }.
 // Note: the RMS is computed twice (gate and result); kept as is.
@@ -92,6 +124,15 @@ function validateDTMFFrame(samples) {
 
     if (high.first.power / Math.max(high.second.power, 1e-12)
         < DECODER.dominanceRatio) {
+        return null;
+    }
+
+    // Reject a group whose strongest bin holds only leakage from a tone
+    // elsewhere (for example a single tone in the other group)
+    const windowed = applyHannWindow(samples);
+
+    if (!isToneAtBin(windowed, low.first.frequency, low.first.power) ||
+        !isToneAtBin(windowed, high.first.frequency, high.first.power)) {
         return null;
     }
 

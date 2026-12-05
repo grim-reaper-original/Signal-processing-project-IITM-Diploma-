@@ -1,0 +1,122 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "dadc23b3e45a06a81cb58f476b63986656ff296ecd977419a1b246a44deb49c3",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 10710,
+          "path": "js/decoder.js",
+          "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T16:19:47.900Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "wav.multi-rate-pipeline",
+    "params": {
+      "amplitude": 0.5,
+      "audioContext": "decodeAudioData() = independent harness WAV parser, no resampling to a context rate",
+      "padMs": 100,
+      "pauseMs": 100,
+      "rates": [
+        8000,
+        11025,
+        16000,
+        22050,
+        32000,
+        44100,
+        48000
+      ],
+      "sequence": "0123456789*#",
+      "toneMs": 100
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3532528910,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "allExact": true,
+      "byRate": {
+        "8000": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 8000,
+          "resampledLength": 20000
+        },
+        "11025": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 11025,
+          "resampledLength": 19990
+        },
+        "16000": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 16000,
+          "resampledLength": 20000
+        },
+        "22050": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 22050,
+          "resampledLength": 20000
+        },
+        "32000": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 32000,
+          "resampledLength": 20000
+        },
+        "44100": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 44100,
+          "resampledLength": 20000
+        },
+        "48000": {
+          "appWavParserResamplerDecoder": "0123456789*#",
+          "decodeAudioFileMono": "0123456789*#",
+          "decodeAudioFileStereo": "0123456789*#",
+          "parsedRate": 48000,
+          "resampledLength": 20000
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "D"
+  }
+}

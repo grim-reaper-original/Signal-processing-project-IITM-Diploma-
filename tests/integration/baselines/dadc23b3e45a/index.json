@@ -1,0 +1,350 @@
+{
+  "applicationFiles": [
+    {
+      "bytes": 6309,
+      "path": "index.html",
+      "sha256": "16e16c6da498fcf4e8e3c457ff16160d2ac80f89285d5c8a76f2cecb40e63365"
+    },
+    {
+      "bytes": 4989,
+      "path": "css/style.css",
+      "sha256": "92309a9eec129507714e43e261f0f6d943aef15037c2dbc193a8c39de6b87d05"
+    },
+    {
+      "bytes": 7430,
+      "path": "js/analysis.js",
+      "sha256": "e5a51c183c394fde6a87f718108e651bf70bfdc195ba17d63182811b4f293c9b"
+    },
+    {
+      "bytes": 8954,
+      "path": "js/app.js",
+      "sha256": "7a4f6a46be2f70e8d6650393bf39f5d498dd9fe1edf8e68f4134fbb8b2503398"
+    },
+    {
+      "bytes": 10710,
+      "path": "js/decoder.js",
+      "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+    },
+    {
+      "bytes": 5116,
+      "path": "js/dsp.js",
+      "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+    },
+    {
+      "bytes": 4836,
+      "path": "js/encoder.js",
+      "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+    },
+    {
+      "bytes": 9805,
+      "path": "js/noise.js",
+      "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+    }
+  ],
+  "environment": {
+    "arch": "x64",
+    "cpuCount": 32,
+    "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+    "node": "v26.13.1",
+    "platform": "linux"
+  },
+  "experiments": [
+    {
+      "deterministic": true,
+      "id": "roundtrip.all-keys",
+      "section": "A",
+      "wallSeconds": 0.04
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.pairs",
+      "section": "A",
+      "wallSeconds": 7.77
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.triples",
+      "section": "A",
+      "wallSeconds": 12.44
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.long-random",
+      "section": "A",
+      "wallSeconds": 1.48
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.repeated-digits",
+      "section": "A",
+      "wallSeconds": 6.49
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.repeated-alignment",
+      "section": "A",
+      "wallSeconds": 19.74
+    },
+    {
+      "deterministic": true,
+      "id": "roundtrip.duration-amplitude",
+      "section": "A",
+      "wallSeconds": 1.51
+    },
+    {
+      "deterministic": true,
+      "id": "timing.min-duration",
+      "section": "B",
+      "wallSeconds": 4.14
+    },
+    {
+      "deterministic": true,
+      "id": "timing.deviation-map",
+      "section": "B",
+      "wallSeconds": 3.88
+    },
+    {
+      "deterministic": true,
+      "id": "timing.per-frequency-deviation",
+      "section": "B",
+      "wallSeconds": 1.82
+    },
+    {
+      "deterministic": true,
+      "id": "timing.dead-spot-robustness",
+      "section": "B",
+      "wallSeconds": 7.29
+    },
+    {
+      "deterministic": true,
+      "id": "timing.alignment-phase",
+      "section": "B",
+      "wallSeconds": 1.98
+    },
+    {
+      "deterministic": true,
+      "id": "timing.twist",
+      "section": "B",
+      "wallSeconds": 0.89
+    },
+    {
+      "deterministic": true,
+      "id": "negative.noise-only",
+      "section": "C",
+      "wallSeconds": 4.73
+    },
+    {
+      "deterministic": true,
+      "id": "negative.single-frequency",
+      "section": "C",
+      "wallSeconds": 0.73
+    },
+    {
+      "deterministic": true,
+      "id": "negative.dual-tone-grid",
+      "section": "C",
+      "wallSeconds": 5.61
+    },
+    {
+      "deterministic": true,
+      "id": "negative.out-of-band-interference",
+      "section": "C",
+      "wallSeconds": 0.37
+    },
+    {
+      "deterministic": true,
+      "id": "negative.aliasing",
+      "section": "C",
+      "wallSeconds": 1
+    },
+    {
+      "deterministic": true,
+      "id": "wav.round-trip-8k",
+      "section": "D",
+      "wallSeconds": 0.03
+    },
+    {
+      "deterministic": true,
+      "id": "wav.multi-rate-pipeline",
+      "section": "D",
+      "wallSeconds": 0.53
+    },
+    {
+      "deterministic": true,
+      "id": "wav.passband-alias",
+      "section": "D",
+      "wallSeconds": 1.77
+    },
+    {
+      "deterministic": true,
+      "id": "noise.snr-sweep",
+      "section": "E",
+      "wallSeconds": 10.93
+    },
+    {
+      "deterministic": true,
+      "id": "noise.app-experiment",
+      "section": "E",
+      "wallSeconds": 1.24
+    },
+    {
+      "deterministic": true,
+      "id": "sensitivity.min-amplitude-clean",
+      "section": "F",
+      "wallSeconds": 0.79
+    },
+    {
+      "deterministic": true,
+      "id": "sensitivity.min-amplitude-noisy",
+      "section": "F",
+      "wallSeconds": 9.53
+    },
+    {
+      "deterministic": false,
+      "id": "performance.processing-time",
+      "section": "F",
+      "wallSeconds": 14.5
+    }
+  ],
+  "manifest": {
+    "code": {
+      "codeHash": "dadc23b3e45a06a81cb58f476b63986656ff296ecd977419a1b246a44deb49c3",
+      "files": [
+        {
+          "bytes": 5116,
+          "path": "js/dsp.js",
+          "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+        },
+        {
+          "bytes": 4836,
+          "path": "js/encoder.js",
+          "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+        },
+        {
+          "bytes": 10710,
+          "path": "js/decoder.js",
+          "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T16:20:26.675Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "index",
+    "params": {},
+    "schemaVersion": 1,
+    "seed": null
+  },
+  "metrics": {
+    "kind": "index"
+  },
+  "requirementSummary": [
+    {
+      "id": "REQ-RT-clean",
+      "source": "analytic",
+      "status": "met"
+    },
+    {
+      "id": "REQ-RT-pause40",
+      "source": "cited",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-TF-accept40ms",
+      "source": "cited",
+      "status": "met"
+    },
+    {
+      "id": "REQ-TF-reject20ms",
+      "source": "cited",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-TF-accept1.5",
+      "source": "cited",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-TF-reject3.5",
+      "source": "cited",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-NG-noise",
+      "source": "proposed",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-NG-single",
+      "source": "analytic",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-NG-alias",
+      "source": "proposed",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-WR-passband",
+      "source": "proposed",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-WR-alias",
+      "source": "proposed",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-WR-multirate",
+      "source": "analytic",
+      "status": "met"
+    },
+    {
+      "id": "REQ-NZ-highSnr",
+      "source": "proposed",
+      "status": "not met"
+    },
+    {
+      "id": "REQ-SP-realtime",
+      "source": "analytic",
+      "status": "met"
+    }
+  ],
+  "sandboxScripts": [
+    {
+      "bytes": 5116,
+      "path": "js/dsp.js",
+      "sha256": "6abef160c1b31dbb2feb4ced5cabb0181c59f7762424a2666c6552f617e92dd9"
+    },
+    {
+      "bytes": 4836,
+      "path": "js/encoder.js",
+      "sha256": "6b10d7f1510adac188e8225fae3225b915fc2aa7d605f9988a34e4c98ddf93f4"
+    },
+    {
+      "bytes": 10710,
+      "path": "js/decoder.js",
+      "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+    },
+    {
+      "bytes": 9805,
+      "path": "js/noise.js",
+      "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+    }
+  ],
+  "seedScheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)",
+  "stubs": {
+    "AudioContext": "decodeAudioData() = independent harness WAV parser, no resampling to a context rate",
+    "Chart": "no-op stand-in for Chart.js (noise.js chart only)"
+  }
+}

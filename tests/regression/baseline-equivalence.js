@@ -150,6 +150,128 @@ function summarise(value) {
     return text === undefined ? String(value) : text.length > 80 ? `${text.slice(0, 77)}...` : text;
 }
 
+// ---------------------------------------------------------------------------
+// Baseline migrations: recorded, reviewed behaviour changes (P6 onwards).
+//
+// tests/regression/baseline-migrations.json lists every intentional
+// difference from the immutable reference, as exact replacements:
+//   { file, path: [segment, ...], reference: <old value>, candidate: <new value> }
+// The expected state is the reference with the APPROVED migrations applied in
+// order; each replacement must find exactly its recorded old value. The current
+// baseline must then equal the expected state under the same rules as above
+// (no tolerance, no extra exclusion). A migration with status "proposed" is
+// never applied, so a baseline that needs it fails until it is approved.
+// ---------------------------------------------------------------------------
+
+const MIGRATIONS_FILE = path.join(__dirname, 'baseline-migrations.json');
+const MIGRATION_STATUSES = ['proposed', 'approved'];
+
+function loadMigrations(file = MIGRATIONS_FILE) {
+    if (!fs.existsSync(file)) return { migrations: [] };
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+// Exact replacements turning `reference` into `candidate`: leaves that differ,
+// or a whole node when keys, types, array lengths or element labels differ.
+// Fields matched by an IGNORED rule in scope are never recorded.
+function migrationChanges(reference, candidate, scopes, rules = IGNORED) {
+    const active = rules.filter(r => scopes.includes(r.scope));
+    const changes = [];
+    const walk = (a, b, segments) => {
+        const ta = jsonType(a);
+        const tb = jsonType(b);
+        if (ta !== tb) { changes.push({ path: segments, reference: a, candidate: b }); return; }
+        if (ta === 'array') {
+            const labelsA = a.map(elementLabel);
+            const labelsB = b.map(elementLabel);
+            if (a.length !== b.length || labelsA.some((l, i) => l !== labelsB[i])) { changes.push({ path: segments, reference: a, candidate: b }); return; }
+            a.forEach((x, i) => walk(x, b[i], [...segments, labelsA[i]]));
+            return;
+        }
+        if (ta === 'object') {
+            const keysA = Object.keys(a).sort();
+            const keysB = Object.keys(b).sort();
+            if (JSON.stringify(keysA) !== JSON.stringify(keysB)) { changes.push({ path: segments, reference: a, candidate: b }); return; }
+            keysA.forEach(k => walk(a[k], b[k], [...segments, k]));
+            return;
+        }
+        if (active.some(r => ruleMatches(r, segments))) return;
+        if (!Object.is(a, b)) changes.push({ path: segments, reference: a, candidate: b });
+    };
+    walk(reference, candidate, []);
+    return changes;
+}
+
+// Parent container and key/index for a path, resolving element labels.
+function locate(doc, segments) {
+    let parent = null;
+    let key = null;
+    let node = doc;
+    for (const seg of segments) {
+        parent = node;
+        if (Array.isArray(node)) {
+            key = node.findIndex((x, i) => elementLabel(x, i) === seg);
+            if (key === -1) return null;
+        } else if (node && typeof node === 'object' && Object.prototype.hasOwnProperty.call(node, seg)) {
+            key = seg;
+        } else return null;
+        node = parent[key];
+    }
+    return { parent, key, node };
+}
+
+const sameJson = (a, b) => {
+    const da = compareDocuments(a, b, [], []);
+    return da.differences.length === 0;
+};
+
+// Apply migrations (in file order) to a map { file: doc }. Returns the
+// problems found; docs are modified in place.
+function applyMigrations(docs, migrations) {
+    const problems = [];
+    for (const m of migrations) {
+        for (const c of m.changes || []) {
+            const where = `${m.id}: ${c.file} ${(c.path || []).join('.')}`;
+            if (!docs[c.file]) { problems.push(`${where}: file not in the baseline`); continue; }
+            if (!Array.isArray(c.path)) { problems.push(`${where}: path must be an array of segments`); continue; }
+            if (c.path.length === 0) { problems.push(`${where}: a migration may not replace a whole file`); continue; }
+            const at = locate(docs[c.file], c.path);
+            if (!at) { problems.push(`${where}: path not found`); continue; }
+            if (!sameJson(at.node, c.reference)) { problems.push(`${where}: recorded old value ${summarise(c.reference)} does not match ${summarise(at.node)}`); continue; }
+            at.parent[at.key] = JSON.parse(JSON.stringify(c.candidate));
+        }
+    }
+    return problems;
+}
+
+// Well-formedness of the migration file. Approved migrations need an
+// approver, a date, and a cause for every changed file.
+function validateMigrations(doc, rules = IGNORED) {
+    const problems = [];
+    const ids = new Set();
+    for (const m of doc.migrations || []) {
+        const label = m.id || '(no id)';
+        if (!m.id || ids.has(m.id)) problems.push(`${label}: missing or duplicate id`);
+        ids.add(m.id);
+        if (!MIGRATION_STATUSES.includes(m.status)) problems.push(`${label}: status must be one of ${MIGRATION_STATUSES.join(', ')}`);
+        if (!m.defect || !m.summary) problems.push(`${label}: defect and summary are required`);
+        if (!Array.isArray(m.changes) || m.changes.length === 0) problems.push(`${label}: no changes recorded`);
+        for (const c of m.changes || []) {
+            if (!c.file || !Array.isArray(c.path) || !('reference' in c) || !('candidate' in c)) problems.push(`${label}: malformed change ${JSON.stringify(c).slice(0, 80)}`);
+            else if (rules.some(r => ruleMatches(r, c.path))) problems.push(`${label}: ${c.file} ${c.path.join('.')} is an excluded field and may not be migrated`);
+            if (typeof c.expected !== 'boolean') problems.push(`${label}: ${c.file} ${(c.path || []).join('.')}: "expected" must be true or false`);
+        }
+        const files = new Set((m.changes || []).map(c => c.file));
+        for (const f of files) if (!m.causes || !m.causes[f]) problems.push(`${label}: no cause recorded for ${f}`);
+        if (m.status === 'approved') {
+            if (!m.approvedBy || !m.approvedOn) problems.push(`${label}: approved without approvedBy and approvedOn`);
+            const unexpected = (m.changes || []).filter(c => c.expected !== true);
+            if (unexpected.length) problems.push(`${label}: approved with ${unexpected.length} change(s) not marked expected`);
+        }
+    }
+    return problems;
+}
+
 const sha256File = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 // The comparator must flag the smallest possible change and must not hide
@@ -203,11 +325,34 @@ function selfTest(referenceDocs) {
     const req = referenceDocs['requirements.json'];
     expectDiff('changed deterministic requirement status', req, m => { const r = m.requirements.find(x => x.deterministic); r.status = r.status === 'met' ? 'not met' : 'met'; }, ['all', 'requirements'], 'value');
     expectSame('changed REQ-SP-realtime timing values', req, m => { const r = m.requirements.find(x => x.id === 'REQ-SP-realtime'); r.measured.decode *= 3; r.status = 'not met'; }, ['all', 'requirements']);
+
+    // Migration mechanics: a recorded change reproduces the mutation exactly,
+    // a wrong old value is refused, and an unrecorded change is still reported.
+    const mutated = clone(exp);
+    const o = at(mutated, numPath);
+    const k = numPath[numPath.length - 1];
+    o[k] = nextUp(o[k]);
+    const recorded = migrationChanges(exp, mutated, ['all']);
+    if (recorded.length !== 1) failures.push(`migration diff: expected 1 change, got ${recorded.length}`);
+    const docs = { 'x.json': clone(exp) };
+    const ok = applyMigrations(docs, [{ id: 'T', changes: recorded.map(c => ({ file: 'x.json', ...c })) }]);
+    if (ok.length || compareDocuments(docs['x.json'], mutated, ['all']).differences.length) failures.push('migration apply: recorded change does not reproduce the mutation');
+    const stale = applyMigrations({ 'x.json': clone(exp) }, [{ id: 'T', changes: recorded.map(c => ({ file: 'x.json', ...c, reference: c.candidate })) }]);
+    if (!stale.length) failures.push('migration apply: wrong recorded old value not refused');
+    const docs2 = { 'x.json': clone(exp) };
+    applyMigrations(docs2, [{ id: 'T', changes: recorded.map(c => ({ file: 'x.json', ...c })) }]);
+    const extra = clone(mutated);
+    extra.manifest.seed.rootSeed += 1;
+    if (!compareDocuments(docs2['x.json'], extra, ['all']).differences.length) failures.push('migration apply: unrecorded change not reported');
     return failures;
 }
 
-// Returns { referenceDir, candidateDir, checks: [{ name, ok, detail }], ignoredSummary }.
-function checkEquivalence({ rules = IGNORED } = {}) {
+// Returns { referenceDir, candidateDir, checks: [{ name, ok, detail }], ignoredSummary, migrations }.
+// candidateDir: compare this directory instead of the active baseline of the
+//   current code (used to review a candidate before activation).
+// includeProposed: also apply migrations with status "proposed" (review
+//   preview only; tests/run-all.js never sets it).
+function checkEquivalence({ rules = IGNORED, candidateDir = null, includeProposed = false, migrationsFile = MIGRATIONS_FILE } = {}) {
     const checks = [];
     const add = (name, ok, detail = '') => checks.push({ name, ok: Boolean(ok), detail });
 
@@ -228,17 +373,31 @@ function checkEquivalence({ rules = IGNORED } = {}) {
         integrity.length ? integrity.join('; ') : `${refRel}: ${Object.keys(pinned).length} files match tests/regression/reference-baseline.json`);
     if (integrity.length) return { referenceDir: refRel, candidateDir: null, checks };
 
-    // 2. Candidate: the baseline for the current application code.
+    // 2. Migrations: well formed; which ones apply.
+    const migrationDoc = loadMigrations(migrationsFile);
+    const migrationProblems = validateMigrations(migrationDoc, rules);
+    const all = migrationDoc.migrations || [];
+    const applied = all.filter(m => m.status === 'approved' || (includeProposed && m.status === 'proposed'));
+    const pending = all.filter(m => m.status === 'proposed');
+    const migrationSummary = all.map(m => `${m.id} (${m.defect}, ${m.status}, ${m.changes.length} changes)`).join('; ') || 'none';
+
+    // 3. Candidate: the active baseline for the current application code, or an explicit directory.
     const app = loadApp();
-    const candDir = baselineDirFor(app.codeHash);
+    const candDir = candidateDir ? path.resolve(ROOT, candidateDir) : baselineDirFor(app.codeHash);
     const candRel = path.relative(ROOT, candDir);
     if (!fs.existsSync(candDir)) {
-        add('baseline for the current code hash exists', false, `${candRel} not found (code hash ${app.codeHash.slice(0, 12)})`);
-        return { referenceDir: refRel, candidateDir: candRel, checks };
+        const waiting = path.join(ROOT, 'tests', 'integration', 'baseline-candidates', app.codeHash.slice(0, 12));
+        const hint = fs.existsSync(waiting)
+            ? `; an UNACTIVATED candidate exists at ${path.relative(ROOT, waiting)}${pending.length ? ` with pending migration(s) ${pending.map(m => m.id).join(', ')} awaiting approval` : ''}`
+            : '';
+        add('baseline for the current code hash exists', false, `${candRel} not found (code hash ${app.codeHash.slice(0, 12)})${hint}`);
+        add('baseline migrations valid', migrationProblems.length === 0, migrationProblems.length ? migrationProblems.join('; ') : migrationSummary);
+        return { referenceDir: refRel, candidateDir: candRel, checks, migrations: all };
     }
     const sameDir = path.resolve(candDir) === path.resolve(refDir);
     add('baseline for the current code hash exists', true,
-        sameDir ? `${candRel} IS the reference (code unchanged since the reference)` : `${candRel} (code hash ${app.codeHash.slice(0, 12)}; reference ${reference.codeHash.slice(0, 12)})`);
+        `${sameDir ? `${candRel} IS the reference (code unchanged since the reference)` : `${candRel} (code hash ${app.codeHash.slice(0, 12)}; reference ${reference.codeHash.slice(0, 12)})`}` +
+        `${candidateDir ? ' [explicit candidate, not the active baseline]' : ''}`);
 
     // 3. Identical experiment sets (directory contents and registry).
     const refFiles = Object.keys(beforeRef).sort();
@@ -249,16 +408,23 @@ function checkEquivalence({ rules = IGNORED } = {}) {
     if (JSON.stringify(refFiles) !== JSON.stringify(registryFiles)) setProblems.push('reference files differ from the experiment registry');
     add('identical experiment sets', setProblems.length === 0, setProblems.length ? setProblems.join('; ') : `${EXPERIMENTS.length} experiments + requirements.json + index.json in both`);
 
-    // 4. Per-file comparison.
+    // 4. Expected state = reference + applied migrations; then per-file comparison.
     const read = (dir, f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     const shared = refFiles.filter(f => candFiles.includes(f));
     const referenceDocs = {};
+    const expectedDocs = {};
+    for (const f of shared) {
+        referenceDocs[f] = read(refDir, f);
+        expectedDocs[f] = read(refDir, f);
+    }
+    const applyProblems = applyMigrations(expectedDocs, applied);
+    add('baseline migrations valid', migrationProblems.length === 0 && applyProblems.length === 0,
+        [...migrationProblems, ...applyProblems].join('; ') ||
+        `${migrationSummary}; applied: ${applied.map(m => m.id).join(', ') || 'none'}${includeProposed ? ' (PREVIEW: proposed migrations applied)' : ''}`);
     const results = {};
     for (const f of shared) {
-        const refDoc = read(refDir, f);
-        referenceDocs[f] = refDoc;
         const entry = EXPERIMENTS.find(e => `${e.id}.json` === f);
-        results[f] = compareDocuments(refDoc, read(candDir, f), fileScopes(f, entry, refDoc), rules);
+        results[f] = compareDocuments(expectedDocs[f], read(candDir, f), fileScopes(f, entry, referenceDocs[f]), rules);
     }
     const experimentFiles = shared.filter(f => f !== 'requirements.json' && f !== 'index.json');
     const report = (name, files, select) => {
@@ -285,7 +451,7 @@ function checkEquivalence({ rules = IGNORED } = {}) {
 
     // 6. The comparator itself.
     const selfFailures = selfTest(referenceDocs);
-    add('comparator self-test (one-ulp, parameter, seed, structure, environment and scope mutations)', selfFailures.length === 0, selfFailures.length ? selfFailures.join('; ') : '12 mutations classified correctly');
+    add('comparator self-test (one-ulp, parameter, seed, structure, environment, scope and migration mutations)', selfFailures.length === 0, selfFailures.length ? selfFailures.join('; ') : '12 mutations classified correctly; migration record, apply, stale-value and unrecorded-change checks correct');
 
     // 7. Neither baseline changed during the check.
     const refChanges = diffSnapshots(beforeRef, snapshot(refDir));
@@ -297,15 +463,54 @@ function checkEquivalence({ rules = IGNORED } = {}) {
         c.fields++;
         if (i.differs) c.differing++;
     }
-    return { referenceDir: refRel, candidateDir: candRel, checks, ignoredSummary: byCategory };
+    return { referenceDir: refRel, candidateDir: candRel, checks, ignoredSummary: byCategory, migrations: all, results, expectedDocs, referenceDocs, candidateDocs: Object.fromEntries(shared.map(f => [f, read(candDir, f)])) };
 }
 
-if (require.main === module) {
-    const r = checkEquivalence();
+// Record the differences between (reference + approved migrations) and a
+// candidate directory as a NEW migration with status "proposed". Every change
+// starts as expected: false with no cause; a reviewer must explain each file
+// and mark the changes before the migration can be approved.
+function proposeMigration({ id, defect, summary, candidateDir, migrationsFile = MIGRATIONS_FILE }) {
+    if (!id || !defect || !summary || !candidateDir) throw new Error('--propose needs --id, --defect, --summary and --candidate');
+    const doc = loadMigrations(migrationsFile);
+    if ((doc.migrations || []).some(m => m.id === id)) throw new Error(`migration ${id} already exists`);
+    const reference = JSON.parse(fs.readFileSync(REFERENCE_FILE, 'utf8'));
+    const refDir = path.join(ROOT, reference.directory);
+    const candDir = path.resolve(ROOT, candidateDir);
+    const files = fs.readdirSync(refDir).sort();
+    const read = (dir, f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+    const expected = Object.fromEntries(files.map(f => [f, read(refDir, f)]));
+    const problems = applyMigrations(expected, (doc.migrations || []).filter(m => m.status === 'approved'));
+    if (problems.length) throw new Error(`approved migrations do not apply: ${problems.join('; ')}`);
+    const changes = [];
+    for (const f of files) {
+        const entry = EXPERIMENTS.find(e => `${e.id}.json` === f);
+        for (const c of migrationChanges(expected[f], read(candDir, f), fileScopes(f, entry, expected[f]))) changes.push({ file: f, path: c.path, reference: c.reference, candidate: c.candidate, expected: false });
+    }
+    const candIndex = read(candDir, 'index.json');
+    const migration = {
+        id, defect, summary, status: 'proposed', approvedBy: null, approvedOn: null,
+        candidateDirectory: path.relative(ROOT, candDir), toCodeHash: candIndex.manifest.code.codeHash,
+        causes: {}, changes
+    };
+    const out = { description: doc.description || 'Reviewed, intentional differences from the immutable reference baseline (tests/regression/reference-baseline.json). See tests/README.md, "Baseline migrations".', migrations: [...(doc.migrations || []), migration] };
+    fs.writeFileSync(migrationsFile, JSON.stringify(out, null, 2) + '\n');
+    return migration;
+}
+
+if (require.main === module && process.argv.includes('--propose')) {
+    const argv = process.argv.slice(2);
+    const opt = name => { const i = argv.indexOf(name); return i === -1 ? null : argv[i + 1]; };
+    const m = proposeMigration({ id: opt('--id'), defect: opt('--defect'), summary: opt('--summary'), candidateDir: opt('--candidate') });
+    process.stdout.write(`proposed migration ${m.id}: ${m.changes.length} changes in ${new Set(m.changes.map(c => c.file)).size} files written to ${path.relative(ROOT, MIGRATIONS_FILE)} (status proposed; review causes and "expected" before approval)\n`);
+} else if (require.main === module) {
+    const argv = process.argv.slice(2);
+    const opt = name => { const i = argv.indexOf(name); return i === -1 ? null : argv[i + 1]; };
+    const r = checkEquivalence({ candidateDir: opt('--candidate'), includeProposed: argv.includes('--include-proposed') });
     process.stdout.write(`reference ${r.referenceDir}\ncurrent   ${r.candidateDir}\n`);
     for (const c of r.checks) process.stdout.write(`  ${c.ok ? 'OK  ' : 'FAIL'}  ${c.name}${c.detail ? ` - ${c.detail}` : ''}\n`);
     if (r.ignoredSummary) for (const [k, v] of Object.entries(r.ignoredSummary)) process.stdout.write(`  excluded (${k}): ${v.fields} fields, ${v.differing} differ\n`);
     process.exitCode = r.checks.every(c => c.ok) ? 0 : 1;
 }
 
-module.exports = { checkEquivalence, compareDocuments, IGNORED, REFERENCE_FILE };
+module.exports = { checkEquivalence, proposeMigration, compareDocuments, migrationChanges, applyMigrations, validateMigrations, loadMigrations, fileScopes, IGNORED, REFERENCE_FILE, MIGRATIONS_FILE };
