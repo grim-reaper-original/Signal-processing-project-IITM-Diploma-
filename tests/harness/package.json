@@ -1,0 +1,14 @@
+{
+  "name": "dtmf-test-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deterministic test harness for the DTMF Signal Lab (loads the unmodified browser scripts in a Node vm sandbox).",
+  "type": "commonjs",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
