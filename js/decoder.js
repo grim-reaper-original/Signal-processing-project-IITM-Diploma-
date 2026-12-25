@@ -89,6 +89,29 @@ function isToneAtBin(windowedSamples, frequency, rectangularPower) {
         rectangularPower * TONE_PRESENCE.minWindowedPowerRatio;
 }
 
+// Tone-energy check (see validateDTMFFrame), for noise accepted as digits
+// (defect D2). White noise often passes the relative dominance test, but
+// it spreads its energy over the whole band instead of two bins: R (below)
+// averages about 0.03 for noise and is 0.55 to 0.98 for clean nominal keys.
+// The value was chosen on calibration seeds separate from the test seeds.
+const TONE_ENERGY = {
+    minFraction: 0.085
+};
+
+// Fraction of the frame energy held by the two chosen tones:
+//   R = 2 * (P_low + P_high) / (N * sum(x[n]^2))
+// using rectangular-window Goertzel powers. A sine of amplitude a on its
+// bin has P = (a * N / 2)^2, so a clean on-bin pair gives R = 1.
+function tonePairEnergyFraction(samples, lowPower, highPower) {
+    let energy = 0;
+
+    for (let i = 0; i < samples.length; i++) {
+        energy += samples[i] * samples[i];
+    }
+
+    return 2 * (lowPower + highPower) / (samples.length * energy);
+}
+
 // Validate one frame before accepting a detected digit.
 // Returns null, or { key, powers, lowFrequency, highFrequency, rms }.
 // Note: the RMS is computed twice (gate and result); kept as is.
@@ -124,6 +147,12 @@ function validateDTMFFrame(samples) {
 
     if (high.first.power / Math.max(high.second.power, 1e-12)
         < DECODER.dominanceRatio) {
+        return null;
+    }
+
+    // Reject frames whose energy is not concentrated in the chosen pair
+    if (tonePairEnergyFraction(samples, low.first.power, high.first.power)
+        < TONE_ENERGY.minFraction) {
         return null;
     }
 
