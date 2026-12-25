@@ -262,6 +262,7 @@ A correction that changes no baseline value (only code identity, timings and tim
 | Migration | Defect | Status | Candidate | Report |
 |---|---|---|---|---|
 | P6-01 | IT-NG-04 (and its frame-level twin FV-09) | approved 2026-12-05, active | `baselines/dadc23b3e45a/` | [migration-reports/P6-01-IT-NG-04.md](regression/migration-reports/P6-01-IT-NG-04.md) |
+| P6-03 | IT-NZ-04, FV-10 (D2; new known failure FV-11) | approved 2026-12-25, active | `baselines/27dd5abae8d4/` | [migration-reports/P6-03-D2.md](regression/migration-reports/P6-03-D2.md) |
 | none (P6-02) | TG-11, SQ-09 (D9; no baseline value changes) | approved 2026-12-25, active | `baselines/d5eb1bce8982/` | [migration-reports/P6-02-D9.md](regression/migration-reports/P6-02-D9.md) |
 
 ## Adding a test without breaking determinism

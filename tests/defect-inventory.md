@@ -9,9 +9,9 @@ Status column: **open** means still an expected failure. **open (no registered t
 | # | Defect (root cause) | Tests | Status |
 |---|---|---|---|
 | D1 | Window leakage from a tone in one group passes as a tone in the other group | FV-09 (P1), IT-NG-04 (P2) | **corrected**, P6-01 (approved and active 2026-12-05) |
-| D2 | No tone-to-total-energy check: noise above the RMS gate passes the relative dominance test | FV-10, IT-NG-02, IT-NZ-04 | open |
+| D2 | No tone-to-total-energy check: noise above the RMS gate passes the relative dominance test | FV-10, IT-NG-02, IT-NZ-04 | **mostly corrected**, P6-03 (approved and active 2026-12-25): FV-10 and IT-NZ-04 pass; IT-NG-02 is still open (3 false digits in 30 minutes) |
 | D3 | No frequency-tolerance check: the nearest bin wins whatever the deviation | FV-12, IT-TF-06, IT-NG-06 | open (partly reduced by P6-01) |
-| D4 | Integer-bin rectangular Goertzel: up to 2.96 dB loss and nulls one bin from centre (dead spots) | G-06, IT-TF-04 | open |
+| D4 | Integer-bin rectangular Goertzel: up to 2.96 dB loss and nulls one bin from centre (dead spots) | G-06, IT-TF-04, FV-11 | open (FV-11 added by P6-03: key # at −1.5 %) |
 | D5 | Resampler: linear interpolation droops in the pass band | RS-07, IT-WR-04 | open |
 | D6 | Resampler: no anti-alias low-pass filter | RS-10, IT-WR-06, IT-NG-09 | open |
 | D7 | Re-arm needs two consecutive invalid 40 ms frames, so a 40 ms gap between repeated digits collapses them | IT-RT-03 | open |
@@ -62,7 +62,13 @@ Status column: **open** means still an expected failure. **open (no registered t
   - Protocol B at 20 dB: 0.856.
 - **Functions:** `validateDTMFFrame`, `decodeAudioSamples`.
 - **Root cause:** above RMS 0.015 only the relative dominance test remains, and random spectra often pass it.
-- **Side effects of a fix:** IT-NG-03 and IT-NZ-02/03 (CHAR) pin today's false-alarm and insertion counts.
+- **Correction P6-03:**
+  - Reject a frame if the two chosen tones hold less than 8.5 % of its energy (`TONE_ENERGY.minFraction = 0.085`).
+  - False digits fall from 1927 to 3 in 30 minutes of noise. Protocol B at 20 dB rises from 0.856 to 1. The figures under "Actual" are from before the correction.
+- **Side effects:**
+  - FV-11 is a new known failure: key # with both tones 1.5 % low is rejected (see D4).
+  - Accuracy at −10 dB falls: protocol A 287 to 210 of 360, protocol B 221 to 198.
+  - Nine CHAR tests were updated; see [migration-reports/P6-03-D2.md](regression/migration-reports/P6-03-D2.md).
 - **Dependencies:** IT-NZ-04 follows from D2. P6-01 does not change any noise result.
 
 ### D3: no frequency tolerance (FV-12, IT-TF-06, IT-NG-06)
@@ -75,7 +81,7 @@ Status column: **open** means still an expected failure. **open (no registered t
 - **Side effects of a fix:** IT-TF-07/08 and IT-NG-07 (CHAR) pin today's acceptance ranges.
 - **Dependencies:** best done together with or after D4, since both depend on bin placement.
 
-### D4: integer-bin Goertzel and dead spots (G-06, IT-TF-04)
+### D4: integer-bin Goertzel and dead spots (G-06, IT-TF-04, FV-11)
 - **Expected:**
   - On-frequency tones measured within 0.5 dB.
   - Every key accepted inside ±1.5%.
@@ -89,6 +95,9 @@ Status column: **open** means still an expected failure. **open (no registered t
     - P5: 5,879 exact, 71 duplicate, 2 wrong key, 0 missed.
     - P6-01: 5,874 exact, 76 duplicate, 2 wrong key, 0 missed.
   - The duplicates come from re-arming inside the tone; see D12.
+  - **FV-11 (since P6-03):** key # with both tones 1.4 to 1.5 % low is not decoded.
+    - Both tones lie 0.75 to 0.92 bins from their bin centres, so only 2.8 to 5.3 % of the frame energy is measured in the pair. The tone-energy check (D2) needs 8.5 %.
+    - Before P6-03 these frames passed on the dominance test alone. The check exposes D4 here; no threshold in 0.06 to 0.20 keeps this case.
 - **Functions:** `goertzel` (`k = round(N f / fs)`).
 - **Root cause:** a rectangular window with integer bins has a null 25 Hz from the bin centre.
 - **Dependencies:**

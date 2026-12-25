@@ -191,7 +191,9 @@ H.unitCase({
     id: 'FV-11', kind: 'SPEC',
     title: `frequency deviations within ±${frequencyAcceptFraction * 100}% are accepted (frame level)`,
     fn: 'validateDTMFFrame (js/decoder.js)',
-    expect: 'both tones scaled by (1 + d), d in ±{0.5, 1.0, 1.3, 1.5}% -> correct key for all 12 keys (phase 0, 320 samples)'
+    expect: 'both tones scaled by (1 + d), d in ±{0.5, 1.0, 1.3, 1.5}% -> correct key for all 12 keys (phase 0, 320 samples)',
+    actual: '1 of 96 cases fails: key # at -1.5 % is rejected (R = 0.028, below the 0.085 tone-energy threshold); it passed before the check',
+    knownFailure: 'integer-bin Goertzel (D4) leaves key # at -1.5 % with too little measured energy for the tone-energy check (D2 correction, P6-03)'
 }, () => {
     const failures = [];
     for (const d of [-0.015, -0.013, -0.01, -0.005, 0.005, 0.01, 0.013, 0.015]) {

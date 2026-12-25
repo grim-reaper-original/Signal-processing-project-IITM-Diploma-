@@ -21,25 +21,27 @@ unitCase({
 
 unitCase({
     id: 'IT-NZ-02', kind: 'CHAR', title: 'protocol A (original): exact for SNR >= 0 dB, errors only at -5 and -10 dB',
-    fn: 'addAWGN + decodeAudioSamples', expect: 'exact 1 at 0..30 dB; -5 dB 358/360; -10 dB 287/360 (46 misses, 2 substitutions, 25 insertions)'
+    fn: 'addAWGN + decodeAudioSamples', expect: 'exact 1 at 0..30 dB; -5 dB 357/360; -10 dB 210/360 (145 misses, 0 substitutions, 5 insertions) ' +
+        '(P6-03 tone-energy check; before: 358/360; 287/360 with 46, 2 and 25)'
 }, async () => {
     const A = (await experiment('noise.snr-sweep')).measured.A;
     for (const snr of [0, 5, 10, 15, 20, 25, 30]) assert.equal(A[snr].exactSequenceAccuracy, 1, `${snr} dB`);
-    assert.equal(A[-5].counts.exactMatches, 358);
+    assert.equal(A[-5].counts.exactMatches, 357);
     const c = A[-10].counts;
-    assert.deepEqual([c.exactMatches, c.deletions, c.substitutions, c.insertions], [287, 46, 2, 25]);
+    assert.deepEqual([c.exactMatches, c.deletions, c.substitutions, c.insertions], [210, 145, 0, 5]);
 });
 
 unitCase({
     id: 'IT-NZ-03', kind: 'CHAR', title: 'protocol B (padded): noise in the silent padding causes insertions while sigma is above the RMS gate',
-    fn: 'decodeAudioSamples', expect: 'TPR 1 and insertions > 0 for -5..20 dB (sigma >= 0.0175 > 0.015); 0 insertions at 25 and 30 dB (sigma < 0.01; analytic gate crossing 21.34 dB)'
+    fn: 'decodeAudioSamples', expect: 'TPR 1 for -5..20 dB; 2 insertions at -5 dB, 0 at 0..30 dB (analytic gate crossing 21.34 dB) ' +
+        '(P6-03 tone-energy check; before: 44-57 insertions at each of -5..20 dB; the title keeps the earlier behaviour because it is the registered test name)'
 }, async () => {
     const r = await experiment('noise.snr-sweep');
     const B = r.measured.B;
     assert.ok(Math.abs(r.analytic.gateCrossingSnrDb - 20 * Math.log10(0.175 / 0.015)) < 1e-3);
     for (const snr of [-5, 0, 5, 10, 15, 20]) {
         assert.equal(B[snr].truePositiveRate, 1, `${snr} dB`);
-        assert.ok(B[snr].counts.insertions > 0, `${snr} dB`);
+        assert.equal(B[snr].counts.insertions, snr === -5 ? 2 : 0, `${snr} dB`);
     }
     for (const snr of [25, 30]) assert.equal(B[snr].counts.insertions, 0, `${snr} dB`);
 });
@@ -77,14 +79,15 @@ unitCase({
 
 unitCase({
     id: 'IT-NZ-06', kind: 'CHAR', title: 'clean round-trip success does not imply noise robustness',
-    fn: 'decodeAudioSamples', expect: 'the same keys that decode 12/12 clean show exact accuracy < 0.9 in protocol B at 20 dB, significantly below protocol A (z-test p < 0.001)'
+    fn: 'decodeAudioSamples', expect: '12/12 clean; protocol B at 20 dB is now exact in 360/360, the same as protocol A (z-test p = 1) ' +
+        '(P6-03 tone-energy check; before: B < 0.9 at 20 dB, p < 0.001. The title still holds at -10 dB: protocol A 210/360, see IT-NZ-02)'
 }, async () => {
     const clean = await experiment('roundtrip.all-keys');
     const m = (await experiment('noise.snr-sweep')).measured;
     assert.equal(clean.measured.exact, 12);
-    assert.ok(m.B[20].exactSequenceAccuracy < 0.9);
+    assert.equal(m.B[20].exactSequenceAccuracy, 1);
     const z = M.twoProportionZTest(m.A[20].counts.exactMatches, 360, m.B[20].counts.exactMatches, 360);
-    assert.ok(z.pValue < 0.001, JSON.stringify(z));
+    assert.equal(z.pValue, 1, JSON.stringify(z));
 });
 
 unitCase({

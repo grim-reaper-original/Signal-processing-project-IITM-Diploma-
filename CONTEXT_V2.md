@@ -1,9 +1,11 @@
 # CONTEXT V2: tone-energy check against noise (defect D2)
 
-Compiled 2026-12-25. This adds to `CONTEXT.md`; where the two disagree, this file is right **for branch `energy-check`**. `main` and the tag `pre-energy-check` (commit `0f190cd`) hold the version without the check.
+Compiled 2026-12-25. This adds to `CONTEXT.md`; where the two disagree, this file is right **for branch `energy-check`**. The tag `pre-energy-check` (commit `0f190cd`) holds the version without the check.
+
+**Update, 2026-12-25 evening:** the check was adopted (P6-03). Its baseline is approved, the 9 pinned tests are updated, and FV-11 is a registered known defect. §6 and §7 describe the state before that decision.
 
 **Sources**
-- **Before** = `tests/integration/baselines/d5eb1bce8982/`. **After** = `tests/integration/baseline-candidates/27dd5abae8d4/`. Both use the same seeds and trial counts.
+- **Before** = `tests/integration/baselines/d5eb1bce8982/`. **After** = `tests/integration/baselines/27dd5abae8d4/`. Both use the same seeds and trial counts.
 - **RUN 2026-12-25** = measured today, recorded only in this file.
 - Methods as in `CONTEXT.md` §7.2. **A** = tone only. **B** = 100 ms of noisy silence on each side of the tone.
 

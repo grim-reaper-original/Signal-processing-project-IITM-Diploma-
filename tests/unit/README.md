@@ -45,7 +45,8 @@ in `REQUIREMENTS` in `_helpers.js`.
 |---|---|---|
 | G-06 | DTMF tones measured within 0.5 dB of ideal power | 770/941/1209/1336/1633 Hz lose 0.59-2.96 dB |
 | FV-09 | Single tones never accepted | 852 Hz 4/16, 941 Hz 14/16, 1209 Hz 6/16 phases accepted |
-| FV-10 | White-noise frames never accepted | 113/1000 accepted (sigma 0.05) |
+| FV-10 | White-noise frames never accepted | **corrected, P6-03**; before: 113/1000 accepted (sigma 0.05) |
+| FV-11 | Deviation within ±1.5 % accepted | key # at -1.5 % rejected (D4 with the P6-03 tone-energy check) |
 | FV-12 | Deviation >= 3.5 % rejected | 38/72 cases accepted |
 | TG-11 | Non-finite duration/amplitude rejected | **corrected, P6-02**; before: returned empty or NaN buffers |
 | SQ-09 | Negative pause / non-finite arguments rejected | **corrected, P6-02**; before: overlapping tones, NaN buffers |

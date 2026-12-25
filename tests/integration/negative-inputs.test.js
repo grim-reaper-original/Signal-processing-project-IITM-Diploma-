@@ -29,14 +29,15 @@ unitCase({
 
 unitCase({
     id: 'IT-NG-03', kind: 'CHAR', title: 'false-alarm rate rises sharply at the gate and saturates above it',
-    fn: 'decodeAudioSamples', expect: 'FA/min: 0 at sigma 0.01, 27 at 0.0149, 30.7 at 0.015, 76.3 at 0.02; 67.7-82.3 for SNR-equivalent sigma (-10..20 dB)'
+    fn: 'decodeAudioSamples', expect: 'FA/min: 0 at sigma 0.01, 0.0149 and 0.02, 0.33 at 0.015; at most 0.33 for SNR-equivalent sigma (-10..20 dB) ' +
+        '(P6-03 tone-energy check; before: 27 at 0.0149, 30.7 at 0.015, 76.3 at 0.02, 67.7-82.3 above; the title keeps the earlier behaviour because it is the registered test name)'
 }, async () => {
     const b = (await experiment('negative.noise-only')).measured.bySigma;
-    assert.equal(b.gate0p0149.falseDigits, 81);
-    assert.equal(b.gate0p0150.falseDigits, 92);
-    assert.equal(b.gate0p0200.falseDigits, 229);
+    assert.equal(b.gate0p0149.falseDigits, 0);
+    assert.equal(b.gate0p0150.falseDigits, 1);
+    assert.equal(b.gate0p0200.falseDigits, 0);
     for (const k of ['snr-10dB', 'snr-5dB', 'snr0dB', 'snr5dB', 'snr10dB', 'snr15dB', 'snr20dB']) {
-        assert.ok(b[k].falseAlarmsPerMinute >= 67 && b[k].falseAlarmsPerMinute <= 83, `${k}: ${b[k].falseAlarmsPerMinute}`);
+        assert.ok(b[k].falseAlarmsPerMinute >= 0 && b[k].falseAlarmsPerMinute <= 0.34, `${k}: ${b[k].falseAlarmsPerMinute}`);
         const ci = b[k].confidence95;
         assert.ok(ci.lo <= ci.p && ci.p <= ci.hi, k);
     }
@@ -54,12 +55,12 @@ unitCase({
 
 unitCase({
     id: 'IT-NG-05', kind: 'CHAR', title: 'single-tone sweep 300-3800 Hz: number of frequencies that emit digits',
-    fn: 'decodeAudioSamples', expect: 'clean: 25/351; with sigma 0.005 noise: 85/351; no nominal emitters ' +
-        '(P6-01 IT-NG-04 correction; before: clean 32/351, nominal emitters 852, 941, 1209 Hz)'
+    fn: 'decodeAudioSamples', expect: 'clean: 7/351; with sigma 0.005 noise: 22/351; no nominal emitters ' +
+        '(P6-03 tone-energy check; before: 25/351 and 85/351. Before P6-01: clean 32/351, nominal emitters 852, 941, 1209 Hz)'
 }, async () => {
     const m = (await experiment('negative.single-frequency')).measured;
-    assert.equal(m.sweepClean.emitting, 25);
-    assert.equal(m.sweepWithLowNoise.emitting, 85);
+    assert.equal(m.sweepClean.emitting, 7);
+    assert.equal(m.sweepWithLowNoise.emitting, 22);
     const emitters = Object.entries(m.nominal).filter(([, v]) => v.phasesEmittingDigits > 0).map(([f]) => f);
     assert.deepEqual(emitters, []);
 });
@@ -76,11 +77,11 @@ unitCase({
 
 unitCase({
     id: 'IT-NG-07', kind: 'CHAR', title: 'dual-tone grid acceptance counts',
-    fn: 'decodeAudioSamples', expect: '2706 tested, 957 accepted: 110 within ±1.5 %, 385 between, 462 beyond ±3.5 % ' +
-        '(P6-01 IT-NG-04 correction; before: 1048 accepted, 393 between, 545 beyond)'
+    fn: 'decodeAudioSamples', expect: '2706 tested, 609 accepted: 109 within ±1.5 %, 288 between, 212 beyond ±3.5 % ' +
+        '(P6-03 tone-energy check; before: 957 accepted, 110 within, 385 between, 462 beyond. Before P6-01: 1048, 110, 393, 545)'
 }, async () => {
     const m = (await experiment('negative.dual-tone-grid')).measured;
-    assert.deepEqual([m.tested, m.accepted, m.classes.withinAccept, m.classes.between, m.classes.beyondReject], [2706, 957, 110, 385, 462]);
+    assert.deepEqual([m.tested, m.accepted, m.classes.withinAccept, m.classes.between, m.classes.beyondReject], [2706, 609, 109, 288, 212]);
 });
 
 unitCase({

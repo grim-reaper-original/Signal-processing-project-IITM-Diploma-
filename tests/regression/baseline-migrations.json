@@ -1029,6 +1029,6928 @@
           "effect": "improvement"
         }
       ]
+    },
+    {
+      "id": "P6-03",
+      "defect": "IT-NZ-04",
+      "summary": "Noise must not produce digits (D2): tone-energy check (fraction of frame energy in the chosen tone pair, threshold 0.085) in validateDTMFFrame",
+      "status": "approved",
+      "approvedBy": "grim-reaper-original",
+      "approvedOn": "2026-12-25",
+      "candidateDirectory": "tests/integration/baselines/27dd5abae8d4",
+      "toCodeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "causes": {
+        "index.json": "Requirement summary: REQ-NZ-highSnr is now met (see requirements.json). manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "negative.aliasing.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "negative.dual-tone-grid.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). Off-frequency pairs put little energy in the chosen bins: accepted 957 -> 609, beyond the reject limit 462 -> 212. ADVERSE: one pair within the accept band is lost (110 -> 109). The examples are the first ten cases beyond the limit, so the list shifts. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "negative.noise-only.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). TARGET (D2). White noise spreads its energy over the band (mean R 0.026), so false digits fall from 1927 to 3 in 30 minutes at sigma >= 0.0149. Not zero: one false digit remains at each of three levels, so IT-NG-02 is still a known failure. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "negative.out-of-band-interference.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "negative.single-frequency.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). A single tone rarely fills both chosen bins: emitting frequencies 25 -> 7 (clean) and 85 -> 22 (light noise). No new emitting frequency; the remaining ones decode as before or with fewer repeats. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "noise.app-experiment.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "noise.snr-sweep.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). TARGET (IT-NZ-04, D2). Noise frames in the padding no longer decode, so protocol B is exact in 360/360 trials from 0 to 20 dB (before: 304-318) and 358/360 at -5 dB (before: 313). ADVERSE at low SNR, where noise dilutes R in real tone frames: A at -10 dB 287 -> 210, B at -10 dB 221 -> 198, A at -5 dB 358 -> 357. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "performance.processing-time.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "requirements.json": "Mirror of the experiment files. REQ-NZ-highSnr changes from not met to met (B at 20 dB 308 -> 360 of 360). REQ-NG-noise, REQ-NG-single and REQ-TF-reject3.5 improve but stay not met. ADVERSE: REQ-TF-accept1.5 (already not met) gains two failing points, key # at -1.4 and -1.5 %. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.all-keys.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.duration-amplitude.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.long-random.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.pairs.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.repeated-alignment.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.repeated-digits.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "roundtrip.triples.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "sensitivity.min-amplitude-clean.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "sensitivity.min-amplitude-noisy.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). ADVERSE: at amplitude 0.02 only (-6 dB) exact accuracy falls from 91.7 to 86.8 % because rejected frames inside a tone re-arm the tracker and repeat the digit (D12). Other amplitudes are unchanged. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.alignment-phase.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.dead-spot-robustness.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). ADVERSE (FV-11, D4): key # at -1.4 and -1.5 % is accepted in 0 of 16 trials (before: 16 of 16) and becomes the worst point. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.deviation-map.json": "Only mechanism: the correction adds one rejection path to validateDTMFFrame and changes no other computation. A frame is now rejected when the two chosen tones hold less than 8.5 % of its energy (R < 0.085). Tones far from nominal are rejected (accepted beyond the reject limit 130 -> 18 points), and the accepted ranges narrow. ADVERSE (FV-11): key # at -1.4 and -1.5 % is rejected, because both tones lie almost one bin from the bin centres (D4), where R is 0.028-0.053. manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.min-duration.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.per-frequency-deviation.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "timing.twist.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "wav.multi-rate-pipeline.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "wav.passband-alias.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result.",
+        "wav.round-trip-8k.json": "manifest.environment.node is the Node version used for the run (v26.13.1 -> v26.15.1); it does not affect any result."
+      },
+      "changes": [
+        {
+          "file": "index.json",
+          "path": [
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "index.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "index.json",
+          "path": [
+            "requirementSummary",
+            "[id=REQ-NZ-highSnr]",
+            "status"
+          ],
+          "reference": "not met",
+          "candidate": "met",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.aliasing.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "accepted"
+          ],
+          "reference": 957,
+          "candidate": 609,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "classes",
+            "between"
+          ],
+          "reference": 385,
+          "candidate": 288,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "classes",
+            "beyondReject"
+          ],
+          "reference": 462,
+          "candidate": 212,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "classes",
+            "withinAccept"
+          ],
+          "reference": 110,
+          "candidate": 109,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[0]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "4",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[0]",
+            "high"
+          ],
+          "reference": 1110,
+          "candidate": 1210,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[0]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.2208,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[1]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "6",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[1]",
+            "high"
+          ],
+          "reference": 1120,
+          "candidate": 1480,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[1]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.2208,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[2]",
+            "decoded"
+          ],
+          "reference": "*",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[2]",
+            "high"
+          ],
+          "reference": 1130,
+          "candidate": 1190,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[2]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[2]",
+            "maxDeviation"
+          ],
+          "reference": 0.3624,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "decoded"
+          ],
+          "reference": "4",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "high"
+          ],
+          "reference": 1210,
+          "candidate": 1200,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[3]",
+            "maxDeviation"
+          ],
+          "reference": 0.2208,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "decoded"
+          ],
+          "reference": "6",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "high"
+          ],
+          "reference": 1430,
+          "candidate": 1210,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[4]",
+            "maxDeviation"
+          ],
+          "reference": 0.2208,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "decoded"
+          ],
+          "reference": "6",
+          "candidate": "1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "high"
+          ],
+          "reference": 1480,
+          "candidate": 1220,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "low"
+          ],
+          "reference": 600,
+          "candidate": 610,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[5]",
+            "maxDeviation"
+          ],
+          "reference": 0.2208,
+          "candidate": 0.1248,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "decoded"
+          ],
+          "reference": "1",
+          "candidate": "2",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[6]",
+            "high"
+          ],
+          "reference": 1110,
+          "candidate": 1310,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "decoded"
+          ],
+          "reference": "1",
+          "candidate": "2",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[7]",
+            "high"
+          ],
+          "reference": 1120,
+          "candidate": 1320,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "decoded"
+          ],
+          "reference": "1",
+          "candidate": "2",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[8]",
+            "high"
+          ],
+          "reference": 1130,
+          "candidate": 1330,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[9]",
+            "decoded"
+          ],
+          "reference": "1",
+          "candidate": "2",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "examplesBeyondReject",
+            "[9]",
+            "high"
+          ],
+          "reference": 1140,
+          "candidate": 1340,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "#"
+          ],
+          "reference": 30,
+          "candidate": 14,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "*"
+          ],
+          "reference": 66,
+          "candidate": 22,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "0"
+          ],
+          "reference": 22,
+          "candidate": 11,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "1"
+          ],
+          "reference": 107,
+          "candidate": 37,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "2"
+          ],
+          "reference": 61,
+          "candidate": 26,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "3"
+          ],
+          "reference": 73,
+          "candidate": 34,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "4"
+          ],
+          "reference": 22,
+          "candidate": 21,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "6"
+          ],
+          "reference": 12,
+          "candidate": 11,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "7"
+          ],
+          "reference": 37,
+          "candidate": 19,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "8"
+          ],
+          "reference": 11,
+          "candidate": 5,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.dual-tone-grid.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKeyBeyondReject",
+            "9"
+          ],
+          "reference": 19,
+          "candidate": 10,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.433506,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "confidence95",
+            "k"
+          ],
+          "reference": 65,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.294521,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.361111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 6,
+            "1": 8,
+            "2": 7,
+            "3": 7,
+            "4": 6,
+            "5": 8,
+            "6": 7,
+            "7": 6,
+            "8": 5,
+            "9": 12,
+            "#": 6,
+            "*": 3
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 27,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "falseDigits"
+          ],
+          "reference": 81,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0149",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.361111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.478532,
+          "candidate": 0.030793,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "confidence95",
+            "k"
+          ],
+          "reference": 73,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.336526,
+          "candidate": 0.000981,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.405556,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 5,
+            "1": 5,
+            "2": 7,
+            "3": 5,
+            "4": 10,
+            "5": 12,
+            "6": 15,
+            "7": 4,
+            "8": 10,
+            "9": 6,
+            "#": 8,
+            "*": 5
+          },
+          "candidate": {
+            "5": 1
+          },
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 30.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "falseDigits"
+          ],
+          "reference": 92,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0150",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.405556,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.772366,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "confidence95",
+            "k"
+          ],
+          "reference": 128,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.641034,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.711111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 24,
+            "1": 13,
+            "2": 21,
+            "3": 13,
+            "4": 24,
+            "5": 18,
+            "6": 25,
+            "7": 14,
+            "8": 19,
+            "9": 19,
+            "#": 15,
+            "*": 24
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 76.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "falseDigits"
+          ],
+          "reference": 229,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "gate0p0200",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.711111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.807587,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 135,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.681965,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.75,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 15,
+            "1": 19,
+            "2": 24,
+            "3": 25,
+            "4": 29,
+            "5": 22,
+            "6": 17,
+            "7": 19,
+            "8": 21,
+            "9": 18,
+            "#": 18,
+            "*": 20
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 82.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "falseDigits"
+          ],
+          "reference": 247,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-10dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.75,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.746854,
+          "candidate": 0.030793,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 123,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.612151,
+          "candidate": 0.000981,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.683333,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 22,
+            "1": 16,
+            "2": 17,
+            "3": 20,
+            "4": 17,
+            "5": 23,
+            "6": 17,
+            "7": 17,
+            "8": 11,
+            "9": 17,
+            "#": 15,
+            "*": 23
+          },
+          "candidate": {
+            "6": 1
+          },
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 71.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "falseDigits"
+          ],
+          "reference": 215,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr-5dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.683333,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.746854,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 123,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.612151,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.683333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 21,
+            "1": 10,
+            "2": 17,
+            "3": 18,
+            "4": 19,
+            "5": 20,
+            "6": 11,
+            "7": 18,
+            "8": 16,
+            "9": 18,
+            "#": 15,
+            "*": 22
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 68.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "falseDigits"
+          ],
+          "reference": 205,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr0dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.683333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.762195,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 126,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.629447,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.7,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 18,
+            "1": 16,
+            "2": 18,
+            "3": 17,
+            "4": 18,
+            "5": 14,
+            "6": 10,
+            "7": 19,
+            "8": 17,
+            "9": 20,
+            "#": 18,
+            "*": 18
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 67.666667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "falseDigits"
+          ],
+          "reference": 203,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr10dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.7,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.817534,
+          "candidate": 0.030793,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 137,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.693776,
+          "candidate": 0.000981,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.761111,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 24,
+            "1": 20,
+            "2": 21,
+            "3": 24,
+            "4": 18,
+            "5": 10,
+            "6": 12,
+            "7": 19,
+            "8": 28,
+            "9": 17,
+            "#": 11,
+            "*": 23
+          },
+          "candidate": {
+            "2": 1
+          },
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 75.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "falseDigits"
+          ],
+          "reference": 227,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr15dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.761111,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.736572,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 121,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.600675,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.672222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 16,
+            "1": 21,
+            "2": 16,
+            "3": 18,
+            "4": 20,
+            "5": 16,
+            "6": 15,
+            "7": 17,
+            "8": 18,
+            "9": 13,
+            "#": 28,
+            "*": 20
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 72.666667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "falseDigits"
+          ],
+          "reference": 218,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr20dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.672222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "confidence95",
+            "hi"
+          ],
+          "reference": 0.757092,
+          "candidate": 0.020895,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "confidence95",
+            "k"
+          ],
+          "reference": 125,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "confidence95",
+            "lo"
+          ],
+          "reference": 0.62367,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "confidence95",
+            "p"
+          ],
+          "reference": 0.694444,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "decodedDigits"
+          ],
+          "reference": {
+            "0": 11,
+            "1": 19,
+            "2": 22,
+            "3": 24,
+            "4": 20,
+            "5": 9,
+            "6": 11,
+            "7": 12,
+            "8": 20,
+            "9": 21,
+            "#": 16,
+            "*": 25
+          },
+          "candidate": {},
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 70,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "falseDigits"
+          ],
+          "reference": 210,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.noise-only.json",
+          "path": [
+            "metrics",
+            "measured",
+            "bySigma",
+            "snr5dB",
+            "oneSecondTrialFalsePositiveRate"
+          ],
+          "reference": 0.694444,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.out-of-band-interference.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepClean",
+            "cases"
+          ],
+          "reference": [
+            {
+              "decoded": "1",
+              "frequency": 520
+            },
+            {
+              "decoded": "1",
+              "frequency": 620
+            },
+            {
+              "decoded": "11",
+              "frequency": 720
+            },
+            {
+              "decoded": "4",
+              "frequency": 790
+            },
+            {
+              "decoded": "7",
+              "frequency": 830
+            },
+            {
+              "decoded": "7",
+              "frequency": 840
+            },
+            {
+              "decoded": "7",
+              "frequency": 880
+            },
+            {
+              "decoded": "7",
+              "frequency": 890
+            },
+            {
+              "decoded": "**",
+              "frequency": 920
+            },
+            {
+              "decoded": "**",
+              "frequency": 930
+            },
+            {
+              "decoded": "*",
+              "frequency": 940
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            },
+            {
+              "decoded": "**",
+              "frequency": 980
+            },
+            {
+              "decoded": "*",
+              "frequency": 990
+            },
+            {
+              "decoded": "**",
+              "frequency": 1020
+            },
+            {
+              "decoded": "*",
+              "frequency": 1030
+            },
+            {
+              "decoded": "*",
+              "frequency": 1040
+            },
+            {
+              "decoded": "*",
+              "frequency": 1060
+            },
+            {
+              "decoded": "*",
+              "frequency": 1070
+            },
+            {
+              "decoded": "*",
+              "frequency": 1080
+            },
+            {
+              "decoded": "*",
+              "frequency": 1090
+            },
+            {
+              "decoded": "*",
+              "frequency": 1110
+            },
+            {
+              "decoded": "*",
+              "frequency": 1120
+            },
+            {
+              "decoded": "**",
+              "frequency": 1130
+            },
+            {
+              "decoded": "*",
+              "frequency": 1140
+            }
+          ],
+          "candidate": [
+            {
+              "decoded": "11",
+              "frequency": 720
+            },
+            {
+              "decoded": "4",
+              "frequency": 790
+            },
+            {
+              "decoded": "7",
+              "frequency": 830
+            },
+            {
+              "decoded": "7",
+              "frequency": 840
+            },
+            {
+              "decoded": "**",
+              "frequency": 930
+            },
+            {
+              "decoded": "*",
+              "frequency": 940
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            }
+          ],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepClean",
+            "emitting"
+          ],
+          "reference": 25,
+          "candidate": 7,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepWithLowNoise",
+            "cases"
+          ],
+          "reference": [
+            {
+              "decoded": "6",
+              "frequency": 300
+            },
+            {
+              "decoded": "1",
+              "frequency": 480
+            },
+            {
+              "decoded": "#",
+              "frequency": 500
+            },
+            {
+              "decoded": "1",
+              "frequency": 580
+            },
+            {
+              "decoded": "1",
+              "frequency": 620
+            },
+            {
+              "decoded": "1",
+              "frequency": 630
+            },
+            {
+              "decoded": "1",
+              "frequency": 640
+            },
+            {
+              "decoded": "1",
+              "frequency": 650
+            },
+            {
+              "decoded": "1",
+              "frequency": 660
+            },
+            {
+              "decoded": "11",
+              "frequency": 680
+            },
+            {
+              "decoded": "1",
+              "frequency": 690
+            },
+            {
+              "decoded": "13",
+              "frequency": 700
+            },
+            {
+              "decoded": "11",
+              "frequency": 710
+            },
+            {
+              "decoded": "11",
+              "frequency": 720
+            },
+            {
+              "decoded": "1",
+              "frequency": 730
+            },
+            {
+              "decoded": "4",
+              "frequency": 760
+            },
+            {
+              "decoded": "4",
+              "frequency": 770
+            },
+            {
+              "decoded": "5",
+              "frequency": 800
+            },
+            {
+              "decoded": "77",
+              "frequency": 820
+            },
+            {
+              "decoded": "77",
+              "frequency": 830
+            },
+            {
+              "decoded": "77",
+              "frequency": 840
+            },
+            {
+              "decoded": "7",
+              "frequency": 850
+            },
+            {
+              "decoded": "77",
+              "frequency": 870
+            },
+            {
+              "decoded": "77",
+              "frequency": 880
+            },
+            {
+              "decoded": "777",
+              "frequency": 890
+            },
+            {
+              "decoded": "1",
+              "frequency": 900
+            },
+            {
+              "decoded": "***",
+              "frequency": 910
+            },
+            {
+              "decoded": "****",
+              "frequency": 920
+            },
+            {
+              "decoded": "***",
+              "frequency": 930
+            },
+            {
+              "decoded": "***",
+              "frequency": 940
+            },
+            {
+              "decoded": "#",
+              "frequency": 950
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            },
+            {
+              "decoded": "*",
+              "frequency": 970
+            },
+            {
+              "decoded": "**",
+              "frequency": 980
+            },
+            {
+              "decoded": "*",
+              "frequency": 990
+            },
+            {
+              "decoded": "*",
+              "frequency": 1010
+            },
+            {
+              "decoded": "**",
+              "frequency": 1020
+            },
+            {
+              "decoded": "*",
+              "frequency": 1030
+            },
+            {
+              "decoded": "*",
+              "frequency": 1040
+            },
+            {
+              "decoded": "*",
+              "frequency": 1060
+            },
+            {
+              "decoded": "**",
+              "frequency": 1070
+            },
+            {
+              "decoded": "*",
+              "frequency": 1080
+            },
+            {
+              "decoded": "*",
+              "frequency": 1090
+            },
+            {
+              "decoded": "6",
+              "frequency": 1100
+            },
+            {
+              "decoded": "*",
+              "frequency": 1110
+            },
+            {
+              "decoded": "*",
+              "frequency": 1120
+            },
+            {
+              "decoded": "**",
+              "frequency": 1130
+            },
+            {
+              "decoded": "**",
+              "frequency": 1140
+            },
+            {
+              "decoded": "**",
+              "frequency": 1160
+            },
+            {
+              "decoded": "*****",
+              "frequency": 1170
+            },
+            {
+              "decoded": "****",
+              "frequency": 1180
+            },
+            {
+              "decoded": "**",
+              "frequency": 1190
+            },
+            {
+              "decoded": "1",
+              "frequency": 1200
+            },
+            {
+              "decoded": "**",
+              "frequency": 1210
+            },
+            {
+              "decoded": "*",
+              "frequency": 1220
+            },
+            {
+              "decoded": "*",
+              "frequency": 1230
+            },
+            {
+              "decoded": "**",
+              "frequency": 1240
+            },
+            {
+              "decoded": "0",
+              "frequency": 1250
+            },
+            {
+              "decoded": "0",
+              "frequency": 1320
+            },
+            {
+              "decoded": "0",
+              "frequency": 1330
+            },
+            {
+              "decoded": "00",
+              "frequency": 1340
+            },
+            {
+              "decoded": "#",
+              "frequency": 1350
+            },
+            {
+              "decoded": "0",
+              "frequency": 1360
+            },
+            {
+              "decoded": "0",
+              "frequency": 1370
+            },
+            {
+              "decoded": "1",
+              "frequency": 1400
+            },
+            {
+              "decoded": "##",
+              "frequency": 1420
+            },
+            {
+              "decoded": "#",
+              "frequency": 1440
+            },
+            {
+              "decoded": "3",
+              "frequency": 1450
+            },
+            {
+              "decoded": "#",
+              "frequency": 1460
+            },
+            {
+              "decoded": "#1",
+              "frequency": 1850
+            },
+            {
+              "decoded": "96",
+              "frequency": 1950
+            },
+            {
+              "decoded": "3",
+              "frequency": 2100
+            },
+            {
+              "decoded": "27",
+              "frequency": 2200
+            },
+            {
+              "decoded": "#",
+              "frequency": 2300
+            },
+            {
+              "decoded": "8",
+              "frequency": 2450
+            },
+            {
+              "decoded": "6",
+              "frequency": 2500
+            },
+            {
+              "decoded": "6",
+              "frequency": 2750
+            },
+            {
+              "decoded": "50",
+              "frequency": 2950
+            },
+            {
+              "decoded": "*",
+              "frequency": 3050
+            },
+            {
+              "decoded": "7",
+              "frequency": 3150
+            },
+            {
+              "decoded": "4",
+              "frequency": 3190
+            },
+            {
+              "decoded": "#",
+              "frequency": 3420
+            },
+            {
+              "decoded": "90",
+              "frequency": 3500
+            },
+            {
+              "decoded": "*",
+              "frequency": 3750
+            },
+            {
+              "decoded": "7",
+              "frequency": 3800
+            }
+          ],
+          "candidate": [
+            {
+              "decoded": "1",
+              "frequency": 680
+            },
+            {
+              "decoded": "1",
+              "frequency": 690
+            },
+            {
+              "decoded": "13",
+              "frequency": 700
+            },
+            {
+              "decoded": "11",
+              "frequency": 710
+            },
+            {
+              "decoded": "4",
+              "frequency": 760
+            },
+            {
+              "decoded": "4",
+              "frequency": 770
+            },
+            {
+              "decoded": "7",
+              "frequency": 830
+            },
+            {
+              "decoded": "77",
+              "frequency": 840
+            },
+            {
+              "decoded": "7",
+              "frequency": 850
+            },
+            {
+              "decoded": "**",
+              "frequency": 930
+            },
+            {
+              "decoded": "***",
+              "frequency": 940
+            },
+            {
+              "decoded": "#",
+              "frequency": 950
+            },
+            {
+              "decoded": "*",
+              "frequency": 960
+            },
+            {
+              "decoded": "*",
+              "frequency": 1170
+            },
+            {
+              "decoded": "*",
+              "frequency": 1180
+            },
+            {
+              "decoded": "**",
+              "frequency": 1190
+            },
+            {
+              "decoded": "1",
+              "frequency": 1200
+            },
+            {
+              "decoded": "**",
+              "frequency": 1210
+            },
+            {
+              "decoded": "0",
+              "frequency": 1320
+            },
+            {
+              "decoded": "0",
+              "frequency": 1330
+            },
+            {
+              "decoded": "00",
+              "frequency": 1340
+            },
+            {
+              "decoded": "#",
+              "frequency": 1460
+            }
+          ],
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "negative.single-frequency.json",
+          "path": [
+            "metrics",
+            "measured",
+            "sweepWithLowNoise",
+            "emitting"
+          ],
+          "reference": 85,
+          "candidate": 22,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.app-experiment.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.835517,
+          "candidate": 0.633119,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 287,
+          "candidate": 210,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.752652,
+          "candidate": 0.531788,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.797222,
+          "candidate": 0.583333,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "hi"
+          ],
+          "reference": 0.897938,
+          "candidate": 0.646602,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "k"
+          ],
+          "reference": 312,
+          "candidate": 215,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "lo"
+          ],
+          "reference": 0.827652,
+          "candidate": 0.54579,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "p"
+          ],
+          "reference": 0.866667,
+          "candidate": 0.597222,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "deletions"
+          ],
+          "reference": 46,
+          "candidate": 145,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 287,
+          "candidate": 210,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "hits"
+          ],
+          "reference": 312,
+          "candidate": 215,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 339,
+          "candidate": 220,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "insertions"
+          ],
+          "reference": 25,
+          "candidate": 5,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "counts",
+            "substitutions"
+          ],
+          "reference": 2,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "digitErrorRate"
+          ],
+          "reference": 0.202778,
+          "candidate": 0.416667,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.797222,
+          "candidate": 0.583333,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "insertionRate"
+          ],
+          "reference": 0.069444,
+          "candidate": 0.013889,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "missRate"
+          ],
+          "reference": 0.127778,
+          "candidate": 0.402778,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 104,
+          "candidate": 75,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 6,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[0]",
+            "misses"
+          ],
+          "reference": 10,
+          "candidate": 44,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 85,
+          "candidate": 65,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 12,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[1]",
+            "misses"
+          ],
+          "reference": 21,
+          "candidate": 52,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[1]",
+            "substitutions"
+          ],
+          "reference": 2,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 98,
+          "candidate": 70,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 7,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "perSeed",
+            "[2]",
+            "misses"
+          ],
+          "reference": 15,
+          "candidate": 49,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "precision"
+          ],
+          "reference": 0.920354,
+          "candidate": 0.977273,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "substitutionRate"
+          ],
+          "reference": 0.005556,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-10",
+            "truePositiveRate"
+          ],
+          "reference": 0.866667,
+          "candidate": 0.597222,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.998475,
+          "candidate": 0.997162,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 358,
+          "candidate": 357,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.979973,
+          "candidate": 0.975789,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.994444,
+          "candidate": 0.991667,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 358,
+          "candidate": 357,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 360,
+          "candidate": 361,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "counts",
+            "insertions"
+          ],
+          "reference": 1,
+          "candidate": 2,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "digitErrorRate"
+          ],
+          "reference": 0.005556,
+          "candidate": 0.008333,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.994444,
+          "candidate": 0.991667,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "insertionRate"
+          ],
+          "reference": 0.002778,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 119,
+          "candidate": 118,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 1,
+          "candidate": 2,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "A",
+            "-5",
+            "precision"
+          ],
+          "reference": 0.997222,
+          "candidate": 0.99446,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.662727,
+          "candidate": 0.600593,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 221,
+          "candidate": 198,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.562646,
+          "candidate": 0.498351,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.613889,
+          "candidate": 0.55,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "hi"
+          ],
+          "reference": 0.92689,
+          "candidate": 0.635819,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "k"
+          ],
+          "reference": 324,
+          "candidate": 211,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "lo"
+          ],
+          "reference": 0.864663,
+          "candidate": 0.534585,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "confidence95",
+            "truePositiveRate",
+            "p"
+          ],
+          "reference": 0.9,
+          "candidate": 0.586111,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "deletions"
+          ],
+          "reference": 29,
+          "candidate": 149,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 221,
+          "candidate": 198,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "hits"
+          ],
+          "reference": 324,
+          "candidate": 211,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 453,
+          "candidate": 225,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "insertions"
+          ],
+          "reference": 122,
+          "candidate": 14,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "counts",
+            "substitutions"
+          ],
+          "reference": 7,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "digitErrorRate"
+          ],
+          "reference": 0.438889,
+          "candidate": 0.452778,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.613889,
+          "candidate": 0.55,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "insertionRate"
+          ],
+          "reference": 0.338889,
+          "candidate": 0.038889,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "missRate"
+          ],
+          "reference": 0.080556,
+          "candidate": 0.413889,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 73,
+          "candidate": 64,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 42,
+          "candidate": 4,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[0]",
+            "misses"
+          ],
+          "reference": 12,
+          "candidate": 53,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[0]",
+            "substitutions"
+          ],
+          "reference": 1,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 78,
+          "candidate": 68,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 37,
+          "candidate": 6,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[1]",
+            "misses"
+          ],
+          "reference": 7,
+          "candidate": 46,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[1]",
+            "substitutions"
+          ],
+          "reference": 4,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 70,
+          "candidate": 66,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 43,
+          "candidate": 4,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[2]",
+            "misses"
+          ],
+          "reference": 10,
+          "candidate": 50,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "perSeed",
+            "[2]",
+            "substitutions"
+          ],
+          "reference": 2,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "precision"
+          ],
+          "reference": 0.715232,
+          "candidate": 0.937778,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "substitutionRate"
+          ],
+          "reference": 0.019444,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-10",
+            "truePositiveRate"
+          ],
+          "reference": 0.9,
+          "candidate": 0.586111,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.900382,
+          "candidate": 0.998475,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 313,
+          "candidate": 358,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.830706,
+          "candidate": 0.979973,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.869444,
+          "candidate": 0.994444,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 313,
+          "candidate": 358,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 412,
+          "candidate": 362,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "counts",
+            "insertions"
+          ],
+          "reference": 52,
+          "candidate": 2,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "digitErrorRate"
+          ],
+          "reference": 0.144444,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.869444,
+          "candidate": 0.994444,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "insertionRate"
+          ],
+          "reference": 0.144444,
+          "candidate": 0.005556,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 106,
+          "candidate": 119,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 14,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 107,
+          "candidate": 119,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 15,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 100,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 23,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "-5",
+            "precision"
+          ],
+          "reference": 0.873786,
+          "candidate": 0.994475,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.89549,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 311,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.824604,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.863889,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 311,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 409,
+          "candidate": 360,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "counts",
+            "insertions"
+          ],
+          "reference": 49,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "digitErrorRate"
+          ],
+          "reference": 0.136111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.863889,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "insertionRate"
+          ],
+          "reference": 0.136111,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 103,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 17,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 104,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 104,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "0",
+            "precision"
+          ],
+          "reference": 0.880196,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.89549,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 311,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.824604,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.863889,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 311,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 411,
+          "candidate": 360,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "counts",
+            "insertions"
+          ],
+          "reference": 51,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "digitErrorRate"
+          ],
+          "reference": 0.141667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.863889,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "insertionRate"
+          ],
+          "reference": 0.141667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 103,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 17,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 102,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 20,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 106,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 14,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "10",
+            "precision"
+          ],
+          "reference": 0.875912,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.878226,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 304,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.80339,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.844444,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 304,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 417,
+          "candidate": 360,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "counts",
+            "insertions"
+          ],
+          "reference": 57,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "digitErrorRate"
+          ],
+          "reference": 0.158333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.844444,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "insertionRate"
+          ],
+          "reference": 0.158333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 103,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 18,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 93,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 27,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 108,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 12,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "15",
+            "precision"
+          ],
+          "reference": 0.863309,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.888118,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 308,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.815485,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.855556,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 308,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 413,
+          "candidate": 360,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "counts",
+            "insertions"
+          ],
+          "reference": 53,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "digitErrorRate"
+          ],
+          "reference": 0.147222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.855556,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "insertionRate"
+          ],
+          "reference": 0.147222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 103,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 17,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 97,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 24,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 108,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 12,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "20",
+            "precision"
+          ],
+          "reference": 0.871671,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "hi"
+          ],
+          "reference": 0.912519,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "k"
+          ],
+          "reference": 318,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "lo"
+          ],
+          "reference": 0.846053,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "confidence95",
+            "exactSequenceAccuracy",
+            "p"
+          ],
+          "reference": 0.883333,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "counts",
+            "exactMatches"
+          ],
+          "reference": 318,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "counts",
+            "hypothesisSymbols"
+          ],
+          "reference": 404,
+          "candidate": 360,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "counts",
+            "insertions"
+          ],
+          "reference": 44,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "digitErrorRate"
+          ],
+          "reference": 0.122222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "exactSequenceAccuracy"
+          ],
+          "reference": 0.883333,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "insertionRate"
+          ],
+          "reference": 0.122222,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[0]",
+            "exact"
+          ],
+          "reference": 108,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[0]",
+            "insertions"
+          ],
+          "reference": 13,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[1]",
+            "exact"
+          ],
+          "reference": 105,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[1]",
+            "insertions"
+          ],
+          "reference": 16,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[2]",
+            "exact"
+          ],
+          "reference": 105,
+          "candidate": 120,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "perSeed",
+            "[2]",
+            "insertions"
+          ],
+          "reference": 15,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "noise.snr-sweep.json",
+          "path": [
+            "metrics",
+            "measured",
+            "B",
+            "5",
+            "precision"
+          ],
+          "reference": 0.891089,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "performance.processing-time.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-accept1.5]",
+            "measured",
+            "deadSpots"
+          ],
+          "reference": [
+            "1@0.013",
+            "7@0.013",
+            "8@0.01",
+            "8@0.011",
+            "*@0.013"
+          ],
+          "candidate": [
+            "1@0.013",
+            "7@0.013",
+            "8@0.01",
+            "8@0.011",
+            "*@0.013",
+            "#@-0.015",
+            "#@-0.014"
+          ],
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-accept1.5]",
+            "measured",
+            "worstRandomised",
+            "acceptedFraction"
+          ],
+          "reference": 0.0625,
+          "candidate": 0,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-accept1.5]",
+            "measured",
+            "worstRandomised",
+            "deviation"
+          ],
+          "reference": 0.011,
+          "candidate": -0.015,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-accept1.5]",
+            "measured",
+            "worstRandomised",
+            "key"
+          ],
+          "reference": "8",
+          "candidate": "#",
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "#"
+          ],
+          "reference": 6,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "*"
+          ],
+          "reference": 6,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "0"
+          ],
+          "reference": 4,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "1"
+          ],
+          "reference": 50,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "2"
+          ],
+          "reference": 14,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "3"
+          ],
+          "reference": 16,
+          "candidate": 2,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "4"
+          ],
+          "reference": 1,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "6"
+          ],
+          "reference": 6,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "7"
+          ],
+          "reference": 8,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "8"
+          ],
+          "reference": 8,
+          "candidate": 2,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "acceptedBeyondPerKey",
+            "9"
+          ],
+          "reference": 9,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-TF-reject3.5]",
+            "measured",
+            "dualGridBeyondReject"
+          ],
+          "reference": 462,
+          "candidate": 212,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0149",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 27,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0149",
+            "falseDigits"
+          ],
+          "reference": 81,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0150",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 30.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0150",
+            "falseDigits"
+          ],
+          "reference": 92,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0200",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 76.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "gate0p0200",
+            "falseDigits"
+          ],
+          "reference": 229,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr-10dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 82.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr-10dB",
+            "falseDigits"
+          ],
+          "reference": 247,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr-5dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 71.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr-5dB",
+            "falseDigits"
+          ],
+          "reference": 215,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr0dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 68.333333,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr0dB",
+            "falseDigits"
+          ],
+          "reference": 205,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr10dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 67.666667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr10dB",
+            "falseDigits"
+          ],
+          "reference": 203,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr15dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 75.666667,
+          "candidate": 0.333333,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr15dB",
+            "falseDigits"
+          ],
+          "reference": 227,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr20dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 72.666667,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr20dB",
+            "falseDigits"
+          ],
+          "reference": 218,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr5dB",
+            "falseAlarmsPerMinute"
+          ],
+          "reference": 70,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-noise]",
+            "measured",
+            "snr5dB",
+            "falseDigits"
+          ],
+          "reference": 210,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NG-single]",
+            "measured",
+            "sweepEmitting"
+          ],
+          "reference": 25,
+          "candidate": 7,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NZ-highSnr]",
+            "measured",
+            "B@20dB",
+            "hi"
+          ],
+          "reference": 0.888118,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NZ-highSnr]",
+            "measured",
+            "B@20dB",
+            "k"
+          ],
+          "reference": 308,
+          "candidate": 360,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NZ-highSnr]",
+            "measured",
+            "B@20dB",
+            "lo"
+          ],
+          "reference": 0.815485,
+          "candidate": 0.989442,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NZ-highSnr]",
+            "measured",
+            "B@20dB",
+            "p"
+          ],
+          "reference": 0.855556,
+          "candidate": 1,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "requirements.json",
+          "path": [
+            "requirements",
+            "[id=REQ-NZ-highSnr]",
+            "status"
+          ],
+          "reference": "not met",
+          "candidate": "met",
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "roundtrip.all-keys.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.duration-amplitude.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.long-random.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.pairs.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.repeated-alignment.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.repeated-digits.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "roundtrip.triples.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "sensitivity.min-amplitude-clean.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "sensitivity.min-amplitude-noisy.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "sensitivity.min-amplitude-noisy.json",
+          "path": [
+            "metrics",
+            "measured",
+            "curve",
+            "[0]",
+            "exact"
+          ],
+          "reference": 0.916667,
+          "candidate": 0.868056,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "sensitivity.min-amplitude-noisy.json",
+          "path": [
+            "metrics",
+            "measured",
+            "curve",
+            "[0]",
+            "exactLower95"
+          ],
+          "reference": 0.859992,
+          "candidate": 0.803107,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "sensitivity.min-amplitude-noisy.json",
+          "path": [
+            "metrics",
+            "measured",
+            "curve",
+            "[0]",
+            "insertionRate"
+          ],
+          "reference": 0.083333,
+          "candidate": 0.131944,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.alignment-phase.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "#",
+            "pointsBelowFullAcceptance"
+          ],
+          "reference": [],
+          "candidate": [
+            {
+              "acceptedFraction": 0,
+              "deviation": -0.015
+            },
+            {
+              "acceptedFraction": 0,
+              "deviation": -0.014
+            }
+          ],
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "worst",
+            "acceptedFraction"
+          ],
+          "reference": 0.0625,
+          "candidate": 0,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "worst",
+            "deviation"
+          ],
+          "reference": 0.011,
+          "candidate": -0.015,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.dead-spot-robustness.json",
+          "path": [
+            "metrics",
+            "measured",
+            "worst",
+            "key"
+          ],
+          "reference": "8",
+          "candidate": "#",
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "deadSpots"
+          ],
+          "reference": [
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "1",
+              "lowBinOffset": 0.2424
+            },
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "7",
+              "lowBinOffset": 0.523
+            },
+            {
+              "deviation": 0.01,
+              "highBinOffset": 0.9744,
+              "key": "8",
+              "lowBinOffset": 0.4208
+            },
+            {
+              "deviation": 0.011,
+              "highBinOffset": 1.0278,
+              "key": "8",
+              "lowBinOffset": 0.4549
+            },
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "*",
+              "lowBinOffset": 0.1293
+            }
+          ],
+          "candidate": [
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "1",
+              "lowBinOffset": 0.2424
+            },
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "7",
+              "lowBinOffset": 0.523
+            },
+            {
+              "deviation": 0.01,
+              "highBinOffset": 0.9744,
+              "key": "8",
+              "lowBinOffset": 0.4208
+            },
+            {
+              "deviation": 0.011,
+              "highBinOffset": 1.0278,
+              "key": "8",
+              "lowBinOffset": 0.4549
+            },
+            {
+              "deviation": 0.013,
+              "highBinOffset": 0.9887,
+              "key": "*",
+              "lowBinOffset": 0.1293
+            },
+            {
+              "deviation": -0.015,
+              "highBinOffset": -0.8062,
+              "key": "#",
+              "lowBinOffset": -0.9246
+            },
+            {
+              "deviation": -0.014,
+              "highBinOffset": -0.7471,
+              "key": "#",
+              "lowBinOffset": -0.887
+            }
+          ],
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "#",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 6,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "#",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.016,
+          "candidate": -0.013,
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "#",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000000001101111111111110111111111111111111111111111111110111111111111111001101111010000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111110111111111110110001100110000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "#",
+            "rejectedWithinAcceptBand"
+          ],
+          "reference": [],
+          "candidate": [
+            -0.015,
+            -0.014
+          ],
+          "expected": true,
+          "effect": "adverse-interaction"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "*",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 6,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "*",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000001000011001111111111111111100011111111111111111111111111110111111111110111000010010000100000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000001000011100011111111111111111111111111110111111111110110000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "0",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 4,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "0",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000100100000000011000111111000011111111111111111111111111111111111111111110000011101000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000011100000001000011111111111111111111111111111111111111111110000111111000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "1",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 50,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "1",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.027,
+          "candidate": -0.022,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "1",
+            "map"
+          ],
+          "reference": "000010111000001111111111111111110001011111111111111001111111111111100011011111111111111111111111111111111111111110111111111111111110000000000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111110111111111111111000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "2",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 14,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "2",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.026,
+          "candidate": -0.022,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "2",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000111000000001111111110011101111111111111111111111111111111111111111111111111111111001111110010000000100000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000100000000000000111111111111111111111111111111111111111111111111111000010001100000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "3",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 16,
+          "candidate": 2,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "3",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000010110111111111110111111111111101111111111111111111111111111111110111111111111111101111100000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000000000000101111111111111111111111111111111110111111111111010001110000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 1,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.031,
+          "candidate": -0.021,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "contiguousAcceptTo"
+          ],
+          "reference": 0.035,
+          "candidate": 0.028,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "4",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111111111100000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000001100011111111111111111111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "5",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.034,
+          "candidate": -0.021,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "5",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000000111111111111111111111111111111111111111111111111111111111111110010011110000000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000011000011111111111111111111111111111111111111111111111110000000110000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "6",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 6,
+          "candidate": 3,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "6",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.017,
+          "candidate": -0.015,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "6",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000000000000000001111101111111111111111111111111111111110111111111111111001111101010000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000000110010110000011111111111111111111111111111110111111111111001000110000010000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "7",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 8,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "7",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.032,
+          "candidate": -0.023,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "7",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000111111101111111111111111111111111111111111111111111110111111111111101110010100010000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000011100000001111111111111111111111111111111111110111100000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "8",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 8,
+          "candidate": 2,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "8",
+            "contiguousAcceptFrom"
+          ],
+          "reference": -0.026,
+          "candidate": -0.023,
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "8",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000011100000011101111111111111111111111111111111111110011111111111111001011100101111000000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000011100000100001111111111111111111111111111111110011111110000001100000000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "9",
+            "acceptedBeyondRejectLimit"
+          ],
+          "reference": 9,
+          "candidate": 0,
+          "expected": true,
+          "effect": "improvement"
+        },
+        {
+          "file": "timing.deviation-map.json",
+          "path": [
+            "metrics",
+            "measured",
+            "perKey",
+            "9",
+            "map"
+          ],
+          "reference": "000000000000000000000000000000000000000000000000000000000000000111110001111111111001111111111111111111111111111111110111111111101111101111110001000000000000000000000000000000000000000000000000000000000",
+          "candidate": "000000000000000000000000000000000000000000000000000000000000000000000001100000111001111111111111111111111111111111110100000000000111000000000000000000000000000000000000000000000000000000000000000000000",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.min-duration.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.per-frequency-deviation.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "timing.twist.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "wav.multi-rate-pipeline.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "wav.passband-alias.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        },
+        {
+          "file": "wav.round-trip-8k.json",
+          "path": [
+            "manifest",
+            "environment",
+            "node"
+          ],
+          "reference": "v26.13.1",
+          "candidate": "v26.15.1",
+          "expected": true,
+          "effect": "neutral"
+        }
+      ]
     }
   ]
 }

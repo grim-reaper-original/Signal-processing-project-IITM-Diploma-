@@ -50,14 +50,15 @@ unitCase({
 
 unitCase({
     id: 'IT-TF-05', kind: 'CHAR', title: 'dead spots inside ±1.5 % sit about one bin from the measured bin centre',
-    fn: 'Goertzel bin geometry (analytic) vs decoder', expect: 'exactly 5 dead spots; |bin offset| of one tone in [0.9, 1.1]'
+    fn: 'Goertzel bin geometry (analytic) vs decoder', expect: 'exactly 7 dead spots; |bin offset| of one tone in [0.9, 1.1] (key # from 0.88) ' +
+        '(P6-03 tone-energy check adds # at -1.5 and -1.4 %; before: 5 dead spots)'
 }, async () => {
     const r = await experiment('timing.deviation-map');
     const spots = r.measured.deadSpots.map(d => `${d.key}@${d.deviation}`);
-    assert.deepEqual(spots, ['1@0.013', '7@0.013', '8@0.01', '8@0.011', '*@0.013']);
+    assert.deepEqual(spots, ['1@0.013', '7@0.013', '8@0.01', '8@0.011', '*@0.013', '#@-0.015', '#@-0.014']);
     for (const d of r.measured.deadSpots) {
         const off = Math.max(Math.abs(d.lowBinOffset), Math.abs(d.highBinOffset));
-        assert.ok(off >= 0.9 && off <= 1.1, JSON.stringify(d));
+        assert.ok(off >= (d.key === '#' ? 0.88 : 0.9) && off <= 1.1, JSON.stringify(d));
     }
 });
 
@@ -74,13 +75,13 @@ unitCase({
 unitCase({
     id: 'IT-TF-07', kind: 'CHAR', title: 'contiguous acceptance range per key (0.1 % grid)',
     fn: 'decodeAudioSamples', expect: 'measured [from, to] fractions as recorded in the P2 baseline ' +
-        '(P6-01 IT-NG-04 correction: key 4 from -0.025 to -0.031)'
+        '(P6-03 tone-energy check narrows keys 1, 2, 4, 5, 6, 7, 8 and #; before it, P6-01 moved key 4 from -0.025 to -0.031)'
 }, async () => {
     const r = await experiment('timing.deviation-map');
     const expected = {
-        0: [-0.015, 0.027], 1: [-0.027, 0.012], 2: [-0.026, 0.028], 3: [-0.017, 0.015],
-        4: [-0.031, 0.035], 5: [-0.034, 0.027], 6: [-0.017, 0.015], 7: [-0.032, 0.012],
-        8: [-0.026, 0.009], 9: [-0.017, 0.015], '*': [-0.015, 0.012], '#': [-0.016, 0.015]
+        0: [-0.015, 0.027], 1: [-0.022, 0.012], 2: [-0.022, 0.028], 3: [-0.017, 0.015],
+        4: [-0.021, 0.028], 5: [-0.021, 0.027], 6: [-0.015, 0.015], 7: [-0.023, 0.012],
+        8: [-0.023, 0.009], 9: [-0.017, 0.015], '*': [-0.015, 0.012], '#': [-0.013, 0.015]
     };
     for (const k of C.KEYS) {
         const m = r.measured.perKey[k];
@@ -108,11 +109,15 @@ unitCase({
 
 unitCase({
     id: 'IT-TF-09', kind: 'CHAR', title: 'dead spots persist with random phase and onset (16 seeded trials per point)',
-    fn: 'decodeAudioSamples', expect: 'worst point key 8 at +1.1 %, accepted in 1/16 trials; keys 0, 3, 5, 6, 9, # always accepted'
+    fn: 'decodeAudioSamples', expect: 'worst point key # at -1.5 %, accepted in 0/16 trials (also 0/16 at -1.4 %); keys 0, 3, 5, 6, 9 always accepted ' +
+        '(P6-03 tone-energy check; before: worst was key 8 at +1.1 %, 1/16, and # was always accepted)'
 }, async () => {
     const r = await experiment('timing.dead-spot-robustness');
-    assert.deepEqual(r.measured.worst, { key: '8', deviation: 0.011, acceptedFraction: 0.0625 });
-    for (const k of ['0', '3', '5', '6', '9', '#']) assert.deepEqual(r.measured.perKey[k].pointsBelowFullAcceptance, [], k);
+    assert.deepEqual(r.measured.worst, { key: '#', deviation: -0.015, acceptedFraction: 0 });
+    for (const k of ['0', '3', '5', '6', '9']) assert.deepEqual(r.measured.perKey[k].pointsBelowFullAcceptance, [], k);
+    assert.deepEqual(r.measured.perKey['#'].pointsBelowFullAcceptance, [
+        { deviation: -0.015, acceptedFraction: 0 }, { deviation: -0.014, acceptedFraction: 0 }
+    ]);
 });
 
 unitCase({
