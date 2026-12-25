@@ -4,7 +4,7 @@ Built from the 22 expected failures registered at P5 (`tests/regression/inventor
 
 D12 was added after the P6-01 adverse review ([migration-reports/P6-01-ADVERSE-REVIEW.md](regression/migration-reports/P6-01-ADVERSE-REVIEW.md)). It comes from measurements, not from a registered expected failure, so it has no test in the Tests column.
 
-Status column: **open** means still an expected failure. **open (no registered test)** means a measured defect with no SPEC test yet. **corrected (proposed)** means fixed in the working tree, with its baseline migration awaiting approval. **corrected** means fixed, with its baseline migration approved and its baseline active.
+Status column: **open** means still an expected failure. **open (no registered test)** means a measured defect with no SPEC test yet. **corrected (proposed)** means fixed in the working tree, with its baseline migration (or, for a correction that changes no baseline value, its candidate baseline) awaiting approval. **corrected** means fixed, with its baseline migration approved and its baseline active.
 
 | # | Defect (root cause) | Tests | Status |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Status column: **open** means still an expected failure. **open (no registered t
 | D6 | Resampler: no anti-alias low-pass filter | RS-10, IT-WR-06, IT-NG-09 | open |
 | D7 | Re-arm needs two consecutive invalid 40 ms frames, so a 40 ms gap between repeated digits collapses them | IT-RT-03 | open |
 | D8 | No minimum-duration check: two overlapping valid frames accept a 5–8 ms tone | IT-TF-02 | open |
-| D9 | No numeric parameter validation in the generators | TG-11 (`generateDTMFTone`), SQ-09 (`generateSequence`, also the unvalidated Download WAV path) | open |
+| D9 | No numeric parameter validation in the generators | TG-11 (`generateDTMFTone`), SQ-09 (`generateSequence`, also the unvalidated Download WAV path) | **corrected**, P6-02 (baseline `d5eb1bce8982`) |
 | D10 | WAV encoder truncates instead of rounding | W-07 | open |
 | D11 | Browser: playback overlaps; `noise.js` has no Chart.js guard | ENC-05, NZ-06 | open (two independent defects, one per test) |
 | D12 | Re-arm on invalid frames inside one continuous tone emits the digit again (duplicate digits) | none registered | open (no registered test) |
@@ -133,6 +133,13 @@ Status column: **open** means still an expected failure. **open (no registered t
   - A −10 ms pause gives overlapping tones.
 - **Functions:** `generateDTMFTone` (dsp.js), `generateSequence` (encoder.js), and the Download WAV handler (`handleDownloadWav`, ENC-08 CHAR).
 - **Dependencies:** none.
+- **Correction P6-02:**
+  - `generateDTMFTone` throws `RangeError` if `duration` or `amplitude` is not finite.
+  - `generateSequence` throws `RangeError` if `duration`, `pause` or `amplitude` is not finite, or if `pause` is negative. The check runs after the existing sequence check, so an invalid sequence still reports "Enter a valid DTMF sequence.".
+  - Not changed: a negative `duration` in `generateDTMFTone` still throws only incidentally (TG-10), since TG-11 does not require it; ranges (for example the 50–1000 ms Play limits) stay in `app.js`, so ENC-08 (20 ms download accepted) is unchanged.
+  - The UI handlers already catch errors and show `error.message` in the status line, so invalid Download WAV input now gives a message instead of a silent or overlapping file.
+  - Tests: TG-11 and SQ-09 pass (known-failure markers removed, assertions unchanged). CHAR TG-10 (NaN half), SQ-07 and SQ-08 pinned the defective behaviour and now pin the rejection; their titles changed, so their inventory keys changed.
+  - Baseline: no measured value changes. Candidate `d5eb1bce8982` equals the active baseline `dadc23b3e45a` in every deterministic field and passes `P2-equivalence` without a migration. See [migration-reports/P6-02-D9.md](regression/migration-reports/P6-02-D9.md).
 
 ### D10: WAV truncation (W-07)
 - **Expected:** quantisation error ≤ 0.5 LSB.

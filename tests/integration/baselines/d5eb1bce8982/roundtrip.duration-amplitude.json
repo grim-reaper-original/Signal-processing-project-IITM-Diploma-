@@ -1,0 +1,75 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "d5eb1bce89829c80e10c6f485ffdf4b98749246a9c653ea3319eba7b5cb50847",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 10710,
+          "path": "js/decoder.js",
+          "sha256": "80efbfcd864bc4ca59941cca37f79fa2ea2240428f218506898a1b3edcff5a44"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-05T18:45:25.518Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.13.1",
+      "platform": "linux"
+    },
+    "experimentId": "roundtrip.duration-amplitude",
+    "params": {
+      "amplitudes": [
+        0.04,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ],
+      "durationsMs": [
+        40,
+        50,
+        70,
+        100,
+        200,
+        500,
+        1000
+      ],
+      "padMs": 100
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 465050847,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "exact": 420,
+      "failures": [],
+      "total": 420
+    },
+    "scope": "clean",
+    "section": "A"
+  }
+}

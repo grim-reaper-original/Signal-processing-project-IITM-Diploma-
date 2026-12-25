@@ -167,13 +167,14 @@ H.unitCase({
 
 H.unitCase({
     id: 'TG-10', kind: 'CHAR',
-    title: 'invalid durations: negative throws RangeError incidentally, NaN returns an empty tone',
+    title: 'invalid durations: negative throws RangeError incidentally, NaN is rejected by the argument check',
     fn: 'generateDTMFTone (js/dsp.js)',
-    expect: 'floor(8000 * -1 / 1000) = -8 -> new Float32Array(-8) throws; floor(NaN) = NaN -> Float32Array(NaN) has length 0',
-    actual: 'negative: RangeError "Invalid typed array length: -8"; NaN: silently returns 0 samples'
+    expect: 'floor(8000 * -1 / 1000) = -8 -> new Float32Array(-8) throws; NaN fails the finite-argument check (P6-02)',
+    actual: 'negative: RangeError "Invalid typed array length: -8" (no explicit check; not required by TG-11); ' +
+        'NaN: RangeError "Tone duration and amplitude must be finite numbers." (before P6-02: silently returned 0 samples)'
 }, () => {
     H.assertThrowsNamed(() => generateDTMFTone('1', -1, 0.5), 'RangeError', /Invalid typed array length: -8/);
-    assert.equal(generateDTMFTone('1', NaN, 0.5).length, 0);
+    H.assertThrowsNamed(() => generateDTMFTone('1', NaN, 0.5), 'RangeError', /must be finite numbers/);
 });
 
 H.unitCase({
@@ -181,8 +182,7 @@ H.unitCase({
     title: 'non-finite duration or amplitude is rejected with an error',
     fn: 'generateDTMFTone (js/dsp.js)',
     expect: 'generateDTMFTone("1", NaN), ("1", 100, NaN) and ("1", 100, Infinity) throw instead of returning an empty or NaN-filled buffer',
-    actual: 'NaN duration -> empty array; NaN amplitude -> 800 NaN samples; no error',
-    knownFailure: 'no parameter validation in generateDTMFTone'
+    actual: 'met since P6-02 (finite-argument check); before P6-02: NaN duration -> empty array; NaN amplitude -> 800 NaN samples; no error'
 }, () => {
     assert.throws(() => generateDTMFTone('1', NaN, 0.5));
     assert.throws(() => generateDTMFTone('1', 100, NaN));

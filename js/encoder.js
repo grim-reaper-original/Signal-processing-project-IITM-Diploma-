@@ -74,6 +74,17 @@ function generateSequence(sequence, duration, pause, amplitude) {
         throw new Error("Enter a valid DTMF sequence.");
     }
 
+    if (
+        !Number.isFinite(duration) ||
+        !Number.isFinite(pause) ||
+        !Number.isFinite(amplitude) ||
+        pause < 0
+    ) {
+        throw new RangeError(
+            "Duration, pause and amplitude must be finite numbers, and the pause must not be negative."
+        );
+    }
+
     const toneSamples = Math.floor(
         DTMF.sampleRate * duration / 1000
     );

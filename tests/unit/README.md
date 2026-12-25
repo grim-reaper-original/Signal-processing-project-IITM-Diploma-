@@ -47,8 +47,8 @@ in `REQUIREMENTS` in `_helpers.js`.
 | FV-09 | Single tones never accepted | 852 Hz 4/16, 941 Hz 14/16, 1209 Hz 6/16 phases accepted |
 | FV-10 | White-noise frames never accepted | 113/1000 accepted (sigma 0.05) |
 | FV-12 | Deviation >= 3.5 % rejected | 38/72 cases accepted |
-| TG-11 | Non-finite duration/amplitude rejected | returns empty or NaN buffers |
-| SQ-09 | Negative pause / non-finite arguments rejected | overlapping tones, NaN buffers |
+| TG-11 | Non-finite duration/amplitude rejected | **corrected, P6-02**; before: returned empty or NaN buffers |
+| SQ-09 | Negative pause / non-finite arguments rejected | **corrected, P6-02**; before: overlapping tones, NaN buffers |
 | W-07 | Quantisation error <= 0.5 LSB | up to 0.9997 LSB (truncation) |
 | RS-07 | Pass-band within ±0.5 dB | -0.52 / -0.63 dB at 1477 / 1633 Hz from 11025 Hz |
 | RS-10 | Alias rejection >= 40 dB | 0.00-1.30 dB |

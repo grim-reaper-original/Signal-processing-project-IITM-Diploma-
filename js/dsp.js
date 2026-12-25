@@ -53,6 +53,10 @@ function generateDTMFTone(key, duration = 200, amplitude = 0.5) {
         throw new Error("Invalid DTMF key: " + key);
     }
 
+    if (!Number.isFinite(duration) || !Number.isFinite(amplitude)) {
+        throw new RangeError("Tone duration and amplitude must be finite numbers.");
+    }
+
     const sampleRate = DTMF.sampleRate;
     const numberOfSamples = Math.floor(sampleRate * duration / 1000);
 

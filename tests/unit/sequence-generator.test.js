@@ -106,29 +106,30 @@ H.unitCase({
 
 H.unitCase({
     id: 'SQ-07', kind: 'CHAR',
-    title: 'a small negative pause silently overlaps tones; a large one throws RangeError',
+    title: 'any negative pause throws RangeError from the argument check; a zero pause is still accepted',
     fn: 'generateSequence (js/encoder.js)',
-    expect: 'p = -10 ms -> P = -80: length 2*1600 - 80 = 3120, tone 2 written at 1520 over the end of tone 1; ' +
-        'p = -300 ms -> P = -2400: second offset -800 -> Float32Array.set throws',
-    actual: 'as derived: no validation, behaviour depends on how negative the pause is'
+    expect: 'p = -10 ms and p = -300 ms both fail the argument check (P6-02); p = 0 gives two adjacent 1600-sample tones',
+    actual: 'RangeError "... the pause must not be negative." for both; before P6-02: -10 ms silently overlapped the tones ' +
+        '(length 3120, tone 2 written at 1520), -300 ms threw RangeError "offset is out of bounds"'
 }, () => {
-    const x = generateSequence('12', 200, -10, 0.5);
-    assert.equal(x.length, 3120);
-    assert.deepEqual(Float32Array.from(x.subarray(1520)), Float32Array.from(generateDTMFTone('2', 200, 0.5)));
-    H.assertThrowsNamed(() => generateSequence('12', 200, -300, 0.5), 'RangeError', /offset is out of bounds/);
+    H.assertThrowsNamed(() => generateSequence('12', 200, -10, 0.5), 'RangeError', /pause must not be negative/);
+    H.assertThrowsNamed(() => generateSequence('12', 200, -300, 0.5), 'RangeError', /pause must not be negative/);
+    const x = generateSequence('12', 200, 0, 0.5);
+    assert.equal(x.length, 3200);
+    assert.deepEqual(Float32Array.from(x.subarray(1600)), Float32Array.from(generateDTMFTone('2', 200, 0.5)));
 });
 
 H.unitCase({
     id: 'SQ-08', kind: 'CHAR',
-    title: 'NaN duration or pause throws RangeError; NaN amplitude yields NaN samples',
+    title: 'NaN duration, pause or amplitude throws RangeError from the argument check',
     fn: 'generateSequence (js/encoder.js)',
-    expect: 'NaN lengths make Float32Array.set offsets invalid; NaN amplitude propagates through the sine sum',
-    actual: 'duration/pause NaN -> RangeError "offset is out of bounds"; amplitude NaN -> buffer of NaN, no error'
+    expect: 'each NaN argument fails the finite-argument check (P6-02) before any buffer is built',
+    actual: 'RangeError "Duration, pause and amplitude must be finite numbers, ..." for all three; before P6-02: ' +
+        'duration/pause NaN -> RangeError "offset is out of bounds"; amplitude NaN -> buffer of NaN, no error'
 }, () => {
-    H.assertThrowsNamed(() => generateSequence('12', NaN, 10, 0.5), 'RangeError', /offset is out of bounds/);
-    H.assertThrowsNamed(() => generateSequence('12', 100, NaN, 0.5), 'RangeError', /offset is out of bounds/);
-    const x = generateSequence('12', 100, 10, NaN);
-    assert.ok(Number.isNaN(x[1]));
+    H.assertThrowsNamed(() => generateSequence('12', NaN, 10, 0.5), 'RangeError', /must be finite numbers/);
+    H.assertThrowsNamed(() => generateSequence('12', 100, NaN, 0.5), 'RangeError', /must be finite numbers/);
+    H.assertThrowsNamed(() => generateSequence('12', 100, 10, NaN), 'RangeError', /must be finite numbers/);
 });
 
 H.unitCase({
@@ -136,8 +137,7 @@ H.unitCase({
     title: 'negative pauses and non-finite numeric arguments are rejected with an error',
     fn: 'generateSequence (js/encoder.js)',
     expect: 'pause < 0, or a non-finite duration/pause/amplitude, throws (as the Play button validation in app.js intends)',
-    actual: 'pause = -10 ms returns overlapping tones; amplitude NaN returns NaN samples',
-    knownFailure: 'generateSequence does not validate its numeric arguments (Download WAV path calls it unvalidated)'
+    actual: 'met since P6-02 (argument check in generateSequence); before P6-02: pause = -10 ms returned overlapping tones; amplitude NaN returned NaN samples'
 }, () => {
     assert.throws(() => generateSequence('12', 200, -10, 0.5));
     assert.throws(() => generateSequence('12', 200, 10, NaN));

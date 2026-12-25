@@ -164,9 +164,9 @@
         "SQ-04 [CHAR] invalid sequences throw \"Enter a valid DTMF sequence.\"": "PASS",
         "SQ-05 [CHAR] non-string input throws TypeError; length is not limited": "PASS",
         "SQ-06 [CHAR] zero duration produces only the pauses": "PASS",
-        "SQ-07 [CHAR] a small negative pause silently overlaps tones; a large one throws RangeError": "PASS",
-        "SQ-08 [CHAR] NaN duration or pause throws RangeError; NaN amplitude yields NaN samples": "PASS",
-        "SQ-09 [SPEC] negative pauses and non-finite numeric arguments are rejected with an error": "EXPECTED_FAILURE"
+        "SQ-07 [CHAR] any negative pause throws RangeError from the argument check; a zero pause is still accepted": "PASS",
+        "SQ-08 [CHAR] NaN duration, pause or amplitude throws RangeError from the argument check": "PASS",
+        "SQ-09 [SPEC] negative pauses and non-finite numeric arguments are rejected with an error": "PASS"
       },
       "tests/unit/tone-generator.test.js": {
         "TG-01 [SPEC] length is floor(8000 * duration / 1000); defaults are 200 ms and amplitude 0.5": "PASS",
@@ -178,8 +178,8 @@
         "TG-07 [SPEC] output is exactly linear in amplitude": "PASS",
         "TG-08 [CHAR] amplitude is not limited: A = 2 produces samples near +-2": "PASS",
         "TG-09 [CHAR] key validation: A-D are accepted, non-string keys and unknown keys throw": "PASS",
-        "TG-10 [CHAR] invalid durations: negative throws RangeError incidentally, NaN returns an empty tone": "PASS",
-        "TG-11 [SPEC] non-finite duration or amplitude is rejected with an error": "EXPECTED_FAILURE"
+        "TG-10 [CHAR] invalid durations: negative throws RangeError incidentally, NaN is rejected by the argument check": "PASS",
+        "TG-11 [SPEC] non-finite duration or amplitude is rejected with an error": "PASS"
       },
       "tests/unit/wav-encoder.test.js": {
         "W-01 [SPEC] canonical PCM header fields": "PASS",

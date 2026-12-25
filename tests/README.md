@@ -257,9 +257,12 @@ Activation, only after explicit approval of the differences:
 
 Until then `P2-baseline` check 1, `P2-equivalence` and IT-BL-01..03 fail, naming the unactivated candidate. These failures are the expected state of an unapproved correction, not test results to work around.
 
+A correction that changes no baseline value (only code identity, timings and timestamps, which are excluded fields) has no migration: the validator rejects a migration with no changes. Its candidate must pass `node tests/regression/baseline-equivalence.js --candidate tests/integration/baseline-candidates/<codeHash12>` as it stands, and it is activated with steps 2 and 3 only, after explicit approval. Record it in the table below with "none" in the Migration column.
+
 | Migration | Defect | Status | Candidate | Report |
 |---|---|---|---|---|
 | P6-01 | IT-NG-04 (and its frame-level twin FV-09) | approved 2026-12-05, active | `baselines/dadc23b3e45a/` | [migration-reports/P6-01-IT-NG-04.md](regression/migration-reports/P6-01-IT-NG-04.md) |
+| none (P6-02) | TG-11, SQ-09 (D9; no baseline value changes) | approved 2026-12-25, active | `baselines/d5eb1bce8982/` | [migration-reports/P6-02-D9.md](regression/migration-reports/P6-02-D9.md) |
 
 ## Adding a test without breaking determinism
 
