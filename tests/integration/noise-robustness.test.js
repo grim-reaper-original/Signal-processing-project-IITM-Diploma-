@@ -47,8 +47,7 @@ unitCase({
 unitCase({
     id: 'IT-NZ-04', kind: 'SPEC', title: 'exact accuracy >= 0.99 at SNR >= 20 dB in both protocols',
     fn: 'decodeAudioSamples', expect: 'exact >= 0.99 at 20, 25, 30 dB for A and B',
-    actual: 'protocol B at 20 dB: 308/360 = 0.856 (53 insertions)',
-    knownFailure: 'noise-only frames above the 0.015 RMS gate produce false digits (see IT-NG-02)'
+    actual: 'met since the tone-energy check (D2, 360/360); before: protocol B at 20 dB 308/360 = 0.856 (53 insertions)'
 }, async () => {
     const m = (await experiment('noise.snr-sweep')).measured;
     for (const P of ['A', 'B']) {

@@ -1,0 +1,227 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:49:04.819Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "roundtrip.long-random",
+    "params": {
+      "amplitude": [
+        0.1,
+        1
+      ],
+      "appEncoder": {
+        "amplitude": 0.5,
+        "pauseMs": 100,
+        "toneMs": 100
+      },
+      "digits": 100,
+      "maxOnsetOffset": 79,
+      "padMs": 100,
+      "pauseMs": [
+        60,
+        200
+      ],
+      "seeds": 5,
+      "toneMs": [
+        40,
+        200
+      ]
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 1555034351,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "appEncoder": {
+        "confidence95": {
+          "exactSequenceAccuracy": {
+            "hi": 1,
+            "k": 5,
+            "lo": 0.565518,
+            "n": 5,
+            "p": 1
+          },
+          "falsePositiveRate": null,
+          "truePositiveRate": {
+            "hi": 1,
+            "k": 500,
+            "lo": 0.992376,
+            "n": 500,
+            "p": 1
+          }
+        },
+        "counts": {
+          "deletions": 0,
+          "exactMatches": 5,
+          "hits": 500,
+          "hypothesisSymbols": 500,
+          "insertions": 0,
+          "negativeDurationSec": 0,
+          "negativeFalseSymbols": 0,
+          "negativeTrials": 0,
+          "negativeTrialsWithOutput": 0,
+          "referenceSymbols": 500,
+          "substitutions": 0,
+          "trials": 5
+        },
+        "digitErrorRate": 0,
+        "exactSequenceAccuracy": 1,
+        "falseAlarmsPerMinute": null,
+        "falsePositiveRate": null,
+        "insertionRate": 0,
+        "missRate": 0,
+        "precision": 1,
+        "substitutionRate": 0,
+        "truePositiveRate": 1
+      },
+      "harnessGenerator": {
+        "confidence95": {
+          "exactSequenceAccuracy": {
+            "hi": 1,
+            "k": 5,
+            "lo": 0.565518,
+            "n": 5,
+            "p": 1
+          },
+          "falsePositiveRate": null,
+          "truePositiveRate": {
+            "hi": 1,
+            "k": 500,
+            "lo": 0.992376,
+            "n": 500,
+            "p": 1
+          }
+        },
+        "counts": {
+          "deletions": 0,
+          "exactMatches": 5,
+          "hits": 500,
+          "hypothesisSymbols": 500,
+          "insertions": 0,
+          "negativeDurationSec": 0,
+          "negativeFalseSymbols": 0,
+          "negativeTrials": 0,
+          "negativeTrialsWithOutput": 0,
+          "referenceSymbols": 500,
+          "substitutions": 0,
+          "trials": 5
+        },
+        "digitErrorRate": 0,
+        "exactSequenceAccuracy": 1,
+        "falseAlarmsPerMinute": null,
+        "falsePositiveRate": null,
+        "insertionRate": 0,
+        "missRate": 0,
+        "precision": 1,
+        "substitutionRate": 0,
+        "truePositiveRate": 1
+      },
+      "perSeed": [
+        {
+          "appEncoder": {
+            "distance": 0,
+            "exact": true
+          },
+          "harness": {
+            "distance": 0,
+            "exact": true
+          },
+          "reference": "297825*18838584374#60695916*170016*7#4779#2453763528201810*3#7#244#8749827952##98*983699316*4581514#",
+          "seed": 2038759641,
+          "seedIndex": 0
+        },
+        {
+          "appEncoder": {
+            "distance": 0,
+            "exact": true
+          },
+          "harness": {
+            "distance": 0,
+            "exact": true
+          },
+          "reference": "3#66984611#*601583*4*22635034853#0#100754608718464802086*11015378#7829941#73306232#256*2#*06898*8536",
+          "seed": 2737689068,
+          "seedIndex": 1
+        },
+        {
+          "appEncoder": {
+            "distance": 0,
+            "exact": true
+          },
+          "harness": {
+            "distance": 0,
+            "exact": true
+          },
+          "reference": "*325324#5240*85326139#69166*4642#987786*363017#8579552882*6839#*5819#2355#*686836790137834203536#*63",
+          "seed": 4150525036,
+          "seedIndex": 2
+        },
+        {
+          "appEncoder": {
+            "distance": 0,
+            "exact": true
+          },
+          "harness": {
+            "distance": 0,
+            "exact": true
+          },
+          "reference": "64155145656316056604625891362#62941#69773105225#761860*2411339683438*68*5390*95037011603941200959601",
+          "seed": 3991042681,
+          "seedIndex": 3
+        },
+        {
+          "appEncoder": {
+            "distance": 0,
+            "exact": true
+          },
+          "harness": {
+            "distance": 0,
+            "exact": true
+          },
+          "reference": "68#27#175*42766*4*4#57*323817201##27*473964964597*9#3475*9109*5#96#*742706#1#*5#3156653#39#7171824*1",
+          "seed": 2346939732,
+          "seedIndex": 4
+        }
+      ]
+    },
+    "scope": "clean",
+    "section": "A"
+  }
+}

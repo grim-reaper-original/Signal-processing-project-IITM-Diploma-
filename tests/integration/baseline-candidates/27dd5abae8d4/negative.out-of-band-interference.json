@@ -1,0 +1,416 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:50:01.873Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "negative.out-of-band-interference",
+    "params": {
+      "amplitude": 0.5,
+      "interferersHz": [
+        50,
+        60,
+        120,
+        300,
+        500,
+        1100,
+        2000,
+        2500,
+        3000,
+        3400,
+        3900
+      ],
+      "keys": [
+        "1",
+        "5",
+        "9",
+        "#"
+      ],
+      "level": "interferer amplitude relative to each DTMF component (A/2)",
+      "levelsDb": [
+        -20,
+        -10,
+        0,
+        6
+      ],
+      "padMs": 100,
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 356557602,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "byInterferer": {
+        "50": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "60": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "120": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "300": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "500": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "1100": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "2000": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "2500": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "3000": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "3400": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        },
+        "3900": {
+          "0": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "6": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-10": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          },
+          "-20": {
+            "correct": 4,
+            "insertions": 0,
+            "misses": 0,
+            "of": 4,
+            "substitutions": 0
+          }
+        }
+      }
+    },
+    "scope": "interference",
+    "section": "C"
+  }
+}

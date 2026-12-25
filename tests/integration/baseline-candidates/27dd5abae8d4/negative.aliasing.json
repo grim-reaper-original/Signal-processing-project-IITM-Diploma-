@@ -1,0 +1,251 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:50:02.978Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "negative.aliasing",
+    "params": {
+      "ampEach": 0.25,
+      "interfererLevelsDb": [
+        -20,
+        -10,
+        0
+      ],
+      "padMs": 100,
+      "rates": [
+        44100,
+        48000
+      ],
+      "toneMs": 300
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3322845025,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": {
+      "note": "Images at m*8000 +- f fold onto f when resampled to 8 kHz without a low-pass filter (exactly, for integer ratios)."
+    },
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "byRate": {
+        "44100": {
+          "imageOnly": {
+            "decodedAsKey": 108,
+            "examples": [
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 7303,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 8697,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 15303,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 16697,
+                "replaced": "low"
+              },
+              {
+                "high": 6791,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              },
+              {
+                "high": 9209,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              },
+              {
+                "high": 14791,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              },
+              {
+                "high": 17209,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              }
+            ],
+            "tested": 108
+          },
+          "keyFivePlusAliasedInterferer": {
+            "697": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 7303
+            },
+            "852": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 7148
+            },
+            "1209": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 6791
+            },
+            "1477": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 6523
+            }
+          }
+        },
+        "48000": {
+          "imageOnly": {
+            "decodedAsKey": 132,
+            "examples": [
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 7303,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 8697,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 15303,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 16697,
+                "replaced": "low"
+              },
+              {
+                "high": 1209,
+                "key": "1",
+                "low": 23303,
+                "replaced": "low"
+              },
+              {
+                "high": 6791,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              },
+              {
+                "high": 9209,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              },
+              {
+                "high": 14791,
+                "key": "1",
+                "low": 697,
+                "replaced": "high"
+              }
+            ],
+            "tested": 132
+          },
+          "keyFivePlusAliasedInterferer": {
+            "697": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 7303
+            },
+            "852": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 7148
+            },
+            "1209": {
+              "decodedByLevelDb": {
+                "0": "",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 6791
+            },
+            "1477": {
+              "decodedByLevelDb": {
+                "0": "6",
+                "-10": "5",
+                "-20": "5"
+              },
+              "imageHz": 6523
+            }
+          }
+        }
+      }
+    },
+    "scope": "interference",
+    "section": "C"
+  }
+}

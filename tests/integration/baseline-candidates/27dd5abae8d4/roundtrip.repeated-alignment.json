@@ -1,0 +1,127 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:49:31.187Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "roundtrip.repeated-alignment",
+    "params": {
+      "amplitude": 0.5,
+      "offsets": "0..79 step 1",
+      "padMs": 100,
+      "pausesMs": [
+        40,
+        45,
+        50,
+        55,
+        60
+      ],
+      "toneMs": 200
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 154944409,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "byPause": {
+        "40": {
+          "correct": 179,
+          "failingKeys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "*",
+            "0",
+            "#"
+          ],
+          "fraction": 0.186458,
+          "total": 960
+        },
+        "45": {
+          "correct": 648,
+          "failingKeys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "*",
+            "0",
+            "#"
+          ],
+          "fraction": 0.675,
+          "total": 960
+        },
+        "50": {
+          "correct": 949,
+          "failingKeys": [
+            "3",
+            "*"
+          ],
+          "fraction": 0.988542,
+          "total": 960
+        },
+        "55": {
+          "correct": 960,
+          "failingKeys": [],
+          "fraction": 1,
+          "total": 960
+        },
+        "60": {
+          "correct": 960,
+          "failingKeys": [],
+          "fraction": 1,
+          "total": 960
+        }
+      }
+    },
+    "scope": "clean",
+    "section": "A"
+  }
+}

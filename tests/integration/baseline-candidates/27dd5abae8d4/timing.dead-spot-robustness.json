@@ -1,0 +1,164 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:49:50.213Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "timing.dead-spot-robustness",
+    "params": {
+      "deviations": "-1.5% .. +1.5% step 0.1%",
+      "fromPermille": -15,
+      "padMs": 50,
+      "randomised": "phaseLow, phaseHigh ~ U(0, 2pi); onset offset ~ U{0..79}",
+      "toPermille": 15,
+      "toneMs": 100,
+      "trials": 16
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 4131282336,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "perKey": {
+        "0": {
+          "pointsBelowFullAcceptance": []
+        },
+        "1": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.25,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.6875,
+              "deviation": 0.014
+            }
+          ]
+        },
+        "2": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.9375,
+              "deviation": 0.011
+            }
+          ]
+        },
+        "3": {
+          "pointsBelowFullAcceptance": []
+        },
+        "4": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.4375,
+              "deviation": 0.013
+            }
+          ]
+        },
+        "5": {
+          "pointsBelowFullAcceptance": []
+        },
+        "6": {
+          "pointsBelowFullAcceptance": []
+        },
+        "7": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.75,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.8125,
+              "deviation": 0.014
+            },
+            {
+              "acceptedFraction": 0.9375,
+              "deviation": 0.015
+            }
+          ]
+        },
+        "8": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.1875,
+              "deviation": 0.01
+            },
+            {
+              "acceptedFraction": 0.0625,
+              "deviation": 0.011
+            }
+          ]
+        },
+        "9": {
+          "pointsBelowFullAcceptance": []
+        },
+        "#": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0,
+              "deviation": -0.015
+            },
+            {
+              "acceptedFraction": 0,
+              "deviation": -0.014
+            }
+          ]
+        },
+        "*": {
+          "pointsBelowFullAcceptance": [
+            {
+              "acceptedFraction": 0.4375,
+              "deviation": 0.013
+            },
+            {
+              "acceptedFraction": 0.625,
+              "deviation": 0.014
+            }
+          ]
+        }
+      },
+      "worst": {
+        "acceptedFraction": 0,
+        "deviation": -0.015,
+        "key": "#"
+      }
+    },
+    "scope": "clean",
+    "section": "B"
+  }
+}

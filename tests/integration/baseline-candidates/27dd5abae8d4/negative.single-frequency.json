@@ -1,0 +1,233 @@
+{
+  "manifest": {
+    "code": {
+      "codeHash": "27dd5abae8d444b87b11963fddb1d1463f7e704c075e670d8b7583a90c2079fa",
+      "files": [
+        {
+          "bytes": 5277,
+          "path": "js/dsp.js",
+          "sha256": "a9e988b198b6d21e540fa4788019232294f4827cba0d82da892eb3f614b57f03"
+        },
+        {
+          "bytes": 5135,
+          "path": "js/encoder.js",
+          "sha256": "2b25fcb12cbbe8de6add5a64161a70977d749ec75bf597a027aa5021dc9b8c5e"
+        },
+        {
+          "bytes": 11853,
+          "path": "js/decoder.js",
+          "sha256": "b6aba28328e8efab0206fc25b20000052ad424500513752009da4ed4dcc46555"
+        },
+        {
+          "bytes": 9805,
+          "path": "js/noise.js",
+          "sha256": "e23cf68fb8d0294c9633df085f68ce73d581c7de7c275b8eb4a1bb577e58980a"
+        }
+      ]
+    },
+    "createdAt": "2026-12-25T13:49:57.010Z",
+    "environment": {
+      "arch": "x64",
+      "cpuCount": 32,
+      "cpuModel": "Intel(R) Core(TM) i9-14900HX",
+      "node": "v26.15.1",
+      "platform": "linux"
+    },
+    "experimentId": "negative.single-frequency",
+    "params": {
+      "amplitude": 0.25,
+      "lowNoiseSigma": 0.005,
+      "padMs": 100,
+      "phases": 16,
+      "sweepFromHz": 300,
+      "sweepStepHz": 10,
+      "sweepToHz": 3800,
+      "toneMs": 300
+    },
+    "schemaVersion": 1,
+    "seed": {
+      "namespace": "P2",
+      "rootSeed": 3589828237,
+      "scheme": "seed = deriveSeed(\"P2\", experimentId, ...labels) (tests/harness/rng.js)"
+    }
+  },
+  "metrics": {
+    "analytic": null,
+    "deterministic": true,
+    "kind": "characterisation",
+    "measured": {
+      "nominal": {
+        "697": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "770": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "852": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "941": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "1209": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "1336": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "1477": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        },
+        "1633": {
+          "outputs": [],
+          "phases": 16,
+          "phasesEmittingDigits": 0
+        }
+      },
+      "sweepClean": {
+        "cases": [
+          {
+            "decoded": "11",
+            "frequency": 720
+          },
+          {
+            "decoded": "4",
+            "frequency": 790
+          },
+          {
+            "decoded": "7",
+            "frequency": 830
+          },
+          {
+            "decoded": "7",
+            "frequency": 840
+          },
+          {
+            "decoded": "**",
+            "frequency": 930
+          },
+          {
+            "decoded": "*",
+            "frequency": 940
+          },
+          {
+            "decoded": "*",
+            "frequency": 960
+          }
+        ],
+        "emitting": 7,
+        "frequenciesTested": 351
+      },
+      "sweepWithLowNoise": {
+        "cases": [
+          {
+            "decoded": "1",
+            "frequency": 680
+          },
+          {
+            "decoded": "1",
+            "frequency": 690
+          },
+          {
+            "decoded": "13",
+            "frequency": 700
+          },
+          {
+            "decoded": "11",
+            "frequency": 710
+          },
+          {
+            "decoded": "4",
+            "frequency": 760
+          },
+          {
+            "decoded": "4",
+            "frequency": 770
+          },
+          {
+            "decoded": "7",
+            "frequency": 830
+          },
+          {
+            "decoded": "77",
+            "frequency": 840
+          },
+          {
+            "decoded": "7",
+            "frequency": 850
+          },
+          {
+            "decoded": "**",
+            "frequency": 930
+          },
+          {
+            "decoded": "***",
+            "frequency": 940
+          },
+          {
+            "decoded": "#",
+            "frequency": 950
+          },
+          {
+            "decoded": "*",
+            "frequency": 960
+          },
+          {
+            "decoded": "*",
+            "frequency": 1170
+          },
+          {
+            "decoded": "*",
+            "frequency": 1180
+          },
+          {
+            "decoded": "**",
+            "frequency": 1190
+          },
+          {
+            "decoded": "1",
+            "frequency": 1200
+          },
+          {
+            "decoded": "**",
+            "frequency": 1210
+          },
+          {
+            "decoded": "0",
+            "frequency": 1320
+          },
+          {
+            "decoded": "0",
+            "frequency": 1330
+          },
+          {
+            "decoded": "00",
+            "frequency": 1340
+          },
+          {
+            "decoded": "#",
+            "frequency": 1460
+          }
+        ],
+        "emitting": 22,
+        "frequenciesTested": 351
+      }
+    },
+    "scope": "negative",
+    "section": "C"
+  }
+}

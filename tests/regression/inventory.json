@@ -107,7 +107,7 @@
         "FV-07 [CHAR] pairs that map to A, B, C or D are rejected": "PASS",
         "FV-08 [SPEC] pairs that are not one low plus one high DTMF tone are rejected": "PASS",
         "FV-09 [SPEC] a single tone at a nominal DTMF frequency is never accepted (16 phases each)": "PASS",
-        "FV-10 [SPEC] white-noise frames are never accepted (1000 seeded frames, sigma 0.05)": "EXPECTED_FAILURE",
+        "FV-10 [SPEC] white-noise frames are never accepted (1000 seeded frames, sigma 0.05)": "PASS",
         "FV-11 [SPEC] frequency deviations within ±1.5% are accepted (frame level)": "PASS",
         "FV-12 [SPEC] frequency deviations of 3.5% or more are rejected (frame level)": "EXPECTED_FAILURE",
         "FV-13 [CHAR] no twist limit: all 12 keys are accepted with ±20 dB between the two tones": "PASS",
@@ -214,7 +214,7 @@
         "IT-NZ-01 [CHAR] the app's runNoiseExperiment() output equals the harness replica for the same seed": "PASS",
         "IT-NZ-02 [CHAR] protocol A (original): exact for SNR >= 0 dB, errors only at -5 and -10 dB": "PASS",
         "IT-NZ-03 [CHAR] protocol B (padded): noise in the silent padding causes insertions while sigma is above the RMS gate": "PASS",
-        "IT-NZ-04 [SPEC] exact accuracy >= 0.99 at SNR >= 20 dB in both protocols": "EXPECTED_FAILURE",
+        "IT-NZ-04 [SPEC] exact accuracy >= 0.99 at SNR >= 20 dB in both protocols": "PASS",
         "IT-NZ-05 [CHAR] misses, substitutions and insertions are counted separately and add up": "PASS",
         "IT-NZ-06 [CHAR] clean round-trip success does not imply noise robustness": "PASS",
         "IT-NZ-07 [CHAR] noise trials are reproducible: recomputing a condition with the same derived seeds gives identical counts": "PASS"

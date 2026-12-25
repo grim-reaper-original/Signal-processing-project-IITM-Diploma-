@@ -177,8 +177,7 @@ H.unitCase({
     title: `white-noise frames are never accepted (1000 seeded frames, sigma 0.05)`,
     fn: 'validateDTMFFrame (js/decoder.js)',
     expect: `noise has no dominant tone pair -> accepted frames = ${H.REQUIREMENTS.noiseFramesAccepted}`,
-    actual: '113 of 1000 frames accepted (seed derived from "FV-10"); RMS 0.05 passes the gate and random spectra pass the ratio test',
-    knownFailure: 'no tone-to-total-energy check'
+    actual: 'met since the tone-energy check (D2, 0 of 1000); before: 113 of 1000 frames accepted (seed derived from "FV-10")'
 }, () => {
     const rng = new Rng(deriveSeed('FV-10'));
     let accepted = 0;
